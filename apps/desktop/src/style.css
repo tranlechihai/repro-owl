@@ -1625,6 +1625,67 @@ progress::-webkit-progress-value {
 .path-off {
   color: var(--soft);
 }
+.loop {
+  gap: 14px;
+}
+.loop.asking {
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--wash);
+}
+.now-at {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.now-at span {
+  color: var(--soft);
+}
+.loop blockquote {
+  margin: 0;
+  max-width: 72ch;
+}
+.loop blockquote p {
+  margin-top: 6px;
+  color: var(--soft);
+}
+.loop.asking blockquote p {
+  color: inherit;
+}
+.loop summary,
+.pile summary {
+  cursor: pointer;
+}
+.diff {
+  margin-top: 10px;
+  padding: 12px;
+  max-height: 340px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+.diff span {
+  display: block;
+  white-space: pre;
+}
+.diff .plus {
+  color: var(--good);
+}
+.diff .minus {
+  color: var(--bad);
+}
+.pile summary {
+  padding: 12px 9px;
+  border-radius: 10px;
+}
+.pile summary:hover {
+  background: var(--tint);
+}
+.pile ul {
+  margin: 0 0 8px 12px;
+}
 .pic {
   display: block;
   width: fit-content;

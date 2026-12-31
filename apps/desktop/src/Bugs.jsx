@@ -1,12 +1,21 @@
 import { useState } from 'react'
 import { ISSUE, KIND, OUTCOME, SURE, api, useApi, when } from './api.js'
 import { Act, Crop, Empty, More, Pic, Problem, useSend } from './parts.jsx'
+import { Loop, standing, useLoop } from './Loop.jsx'
 import { Seen } from './Review.jsx'
 
 const VIEWS = {
-  open: ['Đang mở', (i) => ['open', 'sent'].includes(i.status)],
-  fixed: ['Chờ test lại', (i) => i.status === 'fixed'],
-  done: ['Đã xong', (i) => ['not_seen', 'closed'].includes(i.status)],
+  open: ['Đang mở', (i) => ['open', 'sent'].includes(i.status) && !i.loop?.working],
+  busy: ['Đang sửa', (i) => i.loop?.working || i.status === 'fixed'],
+  done: ['Đã xong', (i) => ['not_seen', 'closed'].includes(i.status) && !i.loop?.working],
+}
+/** Many of one kind, such as ten small buttons, are one line that opens. */
+const MANY = 3
+function alike(list) {
+  const of = (i) => `${i.kind}:${i.title.split(':')[0]}`,
+    count = {}
+  for (const i of list) (count[of(i)] ||= []).push(i)
+  return Object.values(count).flatMap((same) => (same.length < MANY ? same : [same]))
 }
 const WHO = { owl: 'ReproOwl', you: 'Bạn', claude: 'Claude' }
 
@@ -21,12 +30,17 @@ export default function Bugs({ game, rest, reload }) {
     setTicked(null)
     all.reload()
   })
+  const [give, folder] = useLoop(game, () => {
+    setTicked(null)
+    all.reload()
+  })
   const rows = (all.data || []).filter((i) => VIEWS[view][1](i) && (!kind || i.kind === kind)),
     kinds = [...new Set((all.data || []).filter(VIEWS[view][1]).map((i) => i.kind))]
-  const sure = rows.filter((i) => i.verdict === 'FAIL'),
-    maybe = rows.filter((i) => i.verdict !== 'FAIL'),
+  const asking = rows.filter((i) => i.loop?.asking),
+    sure = rows.filter((i) => i.verdict === 'FAIL' && !i.loop?.asking),
+    maybe = rows.filter((i) => i.verdict !== 'FAIL' && !i.loop?.asking),
     chosen = all.data?.find((i) => i.id === rest[0]),
-    at = chosen || (wide.matches && [...sure, ...maybe][0]) || null
+    at = chosen || (wide.matches && [...asking, ...sure, ...maybe][0]) || null
   const again = () => {
       all.reload()
       reload()
@@ -36,6 +50,42 @@ export default function Bugs({ game, rest, reload }) {
       next.has(id) ? next.delete(id) : next.add(id)
       setTicked(next)
     }
+  const line = (i) => (
+    <li className={`bug${at?.id === i.id ? ' on' : ''}`} key={i.id}>
+      {ticked && (
+        <input type="checkbox" checked={ticked.has(i.id)} onChange={() => tick(i.id)} aria-label={`Chọn ${i.title}`} />
+      )}
+      <a href={`#/issues/${i.id}`} aria-current={at?.id === i.id ? 'true' : undefined}>
+        <Crop src={i.picture} rect={i.spot.rect} none={KIND[i.kind]} />
+        <span>
+          <b>{i.title}</b>
+          <small>
+            <span className={`sev ${i.severity}`}>{i.severity}</span>
+            {i.loop?.working || i.loop?.asking
+              ? standing(i.loop)
+              : [
+                  KIND[i.kind],
+                  i.spot.devices?.length > 0 && `${i.spot.devices.length} máy`,
+                  i.status !== 'open' && ISSUE[i.status][0].toLowerCase() + ISSUE[i.status].slice(1),
+                  i.repro?.tried > 0 && `bị ${i.repro.hits}/${i.repro.tried} lần`,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+          </small>
+        </span>
+      </a>
+    </li>
+  )
+  const pile = (same) => (
+    <li key={same[0].id} className="pile">
+      <details open={same.some((i) => i.id === rest[0]) || undefined}>
+        <summary>
+          <b>{same[0].title.split(':')[0]}</b> <small>{same.length} chỗ</small>
+        </summary>
+        <ul>{same.map(line)}</ul>
+      </details>
+    </li>
+  )
   const group = (title, hint, list) =>
     list.length > 0 && (
       <section>
@@ -43,33 +93,7 @@ export default function Bugs({ game, rest, reload }) {
           {title} <small>{list.length}</small>
         </h2>
         <p className="hint">{hint}</p>
-        <ul>
-          {list.map((i) => (
-            <li className={`bug${at?.id === i.id ? ' on' : ''}`} key={i.id}>
-              {ticked && (
-                <input
-                  type="checkbox"
-                  checked={ticked.has(i.id)}
-                  onChange={() => tick(i.id)}
-                  aria-label={`Chọn ${i.title}`}
-                />
-              )}
-              <a href={`#/issues/${i.id}`} aria-current={at?.id === i.id ? 'true' : undefined}>
-                <Crop src={i.picture} rect={i.spot.rect} none={KIND[i.kind]} />
-                <span>
-                  <b>{i.title}</b>
-                  <small>
-                    <span className={`sev ${i.severity}`}>{i.severity}</span>
-                    {KIND[i.kind]}
-                    {i.spot.devices?.length > 0 && `, ${i.spot.devices.length} máy`}
-                    {i.status !== 'open' && `, ${ISSUE[i.status][0].toLowerCase()}${ISSUE[i.status].slice(1)}`}
-                    {i.repro?.tried > 0 && `, bị ${i.repro.hits}/${i.repro.tried} lần`}
-                  </small>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ul>{alike(list).map((x) => (Array.isArray(x) ? pile(x) : line(x)))}</ul>
       </section>
     )
   return (
@@ -78,9 +102,11 @@ export default function Bugs({ game, rest, reload }) {
         <h1>Lỗi</h1>
         {ticked ? (
           <div className="row">
-            {into}
-            <Act kind="main" disabled={!ticked.size} run={() => send([...ticked])}>
-              Giao Claude {ticked.size} lỗi
+            <Act kind="main" disabled={!ticked.size} run={() => give([...ticked])}>
+              Giao Claude sửa {ticked.size} lỗi
+            </Act>
+            <Act disabled={!ticked.size} run={() => send([...ticked])}>
+              Làm trong VS Code
             </Act>
             <Act
               disabled={!ticked.size}
@@ -105,6 +131,7 @@ export default function Bugs({ game, rest, reload }) {
         )}
       </header>
       <Problem>{all.error}</Problem>
+      {folder}
       {note}
       <div className="tools">
         <div className="segments" role="group" aria-label="Trạng thái">
@@ -141,17 +168,18 @@ export default function Bugs({ game, rest, reload }) {
         (rows.length || chosen ? (
           <div className={`split${chosen ? ' picked' : ''}`}>
             <div className="list">
+              {group('Chờ bạn trả lời', 'Claude không đồng ý, hoặc cần bạn quyết.', asking)}
               {group('Đo được', 'Số đo cho thấy sai, sửa được ngay.', sure)}
               {group('AI nghi ngờ', 'Có thể là cố ý. Bạn xem rồi quyết.', maybe)}
             </div>
-            {at && <Bug key={at.id} i={at} reload={again} send={send} into={into} />}
+            {at && <Bug key={at.id} i={at} reload={again} give={give} send={send} into={into} />}
           </div>
         ) : (
           <Empty>
             {
               {
                 open: 'Không có lỗi nào đang mở. Chạy một lượt test để tìm thêm.',
-                fixed: 'Không có lỗi nào chờ test lại.',
+                busy: 'Không có lỗi nào đang được sửa.',
                 done: 'Chưa có lỗi nào xong.',
               }[view]
             }
@@ -240,7 +268,7 @@ function Frames({ folder, frames }) {
 
 const presses = (path) => path.filter((s) => !s.pause && !s.start).length
 
-function Bug({ i, reload, send, into }) {
+function Bug({ i, reload, give: hand, send, into }) {
   const [text, setText] = useState(''),
     say = (what, body) => async () => {
       await api(`/api/issues/${i.id}/${what}`, body)
@@ -254,7 +282,7 @@ function Bug({ i, reload, send, into }) {
     r = i.repro,
     strip = r?.strip || (s.strip?.length ? { folder: s.folder, frames: s.strip } : null)
   const give = (
-      <Act key="give" kind="main" run={() => send([i.id])}>
+      <Act key="give" kind="main" run={() => hand([i.id])}>
         Giao Claude sửa
       </Act>
     ),
@@ -302,8 +330,14 @@ function Bug({ i, reload, send, into }) {
       [retest('')],
     ],
   }[i.status]
+  const busy = i.loop?.working || i.loop?.asking
   const folded = [
     ...others,
+    i.status === 'open' && (
+      <Act key="code" run={() => send([i.id])}>
+        Làm trong VS Code
+      </Act>
+    ),
     (s.asset || s.object) && (
       <Act key="show" run={say('show', {})}>
         Chọn trong Unity
@@ -336,12 +370,21 @@ function Bug({ i, reload, send, into }) {
         </p>
         <h1>{i.title}</h1>
       </header>
-      <Path status={i.status} />
-      <div className="row deeds">
-        {first}
-        {folded.length > 0 && <More>{folded}</More>}
-        {i.status === 'open' && into}
-      </div>
+      {i.loop && <Loop key={i.loop.stage} id={i.id} loop={i.loop} reload={reload} />}
+      {!busy && (
+        <>
+          {i.loop?.stage !== 'gone' && <Path status={i.status} />}
+          <div className="row deeds">
+            {first}
+            {folded.length > 0 && (
+              <More>
+                {folded}
+                {i.status === 'open' && into}
+              </More>
+            )}
+          </div>
+        </>
+      )}
       {s.views ? (
         <div className="views dark">
           {s.views.map((v, n) => (
