@@ -17,9 +17,11 @@ ReproOwl plays a game by looking at the screen and touching it, reports what is 
 make each problem happen again. It can test a finished iOS build in a simulator or a project that is open in the
 Unity Editor. No test scripts are needed.
 
-![The problem list, showing a white flash found in the sample game](docs/images/problems.png)
+<p align="center">
+  <img src="docs/images/problems.png" alt="The problem list of a Unity game. A button is marked as too small for a finger, with its measured size and the steps to get there.">
+</p>
 
-<p align="center"><sub>Problems found in the <a href="examples/mango-farm">sample game</a>.</sub></p>
+<p align="center"><sub>A button that is too small for a finger, measured in HackLab, a Unity game in development.</sub></p>
 
 ## Features
 
