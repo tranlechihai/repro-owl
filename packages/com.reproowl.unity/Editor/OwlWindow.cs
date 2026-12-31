@@ -236,13 +236,12 @@ namespace ReproOwl.Editor
                 string about = (kinds.TryGetValue(kind, out string k) ? k : "Logic") + (p.TryGetValue("sure", out object sure) && sure is false ? ", AI nghi ngờ" : "") + (states.TryGetValue(state, out string st) && st.Length > 0 ? ", " + st : "");
                 var acts = Make<VisualElement>("acts", Press("Xem", "act", () => Application.OpenURL(OwlEditor.Url + "/#/issues/" + id)));
                 if (Text(p, "where").Length > 0) acts.Add(Press("Chọn trong Unity", "act", () => Post("/api/issues/" + id + "/show", new Dictionary<string, object>())));
-                acts.Add(Press("Giao Claude", "act", () => Post("/api/send", new Dictionary<string, object> { ["ids"] = new List<object> { id } }, m =>
-                {
-                    EditorGUIUtility.systemCopyBuffer = Text(m, "prompt");
-                    message.text = "Đã mở Claude Code trong VS Code. Nội dung cũng nằm sẵn trong clipboard.";
-                    Application.OpenURL(Text(m, "link"));
-                })));
-                acts.Add(Press("Đã sửa, test lại", "act", () => Post("/api/issues/" + id + "/fixed", new Dictionary<string, object> { ["note"] = "Đánh dấu đã sửa từ Unity" })));
+                var loop = p.TryGetValue("loop", out object l) ? l as Dictionary<string, object> : null;
+                bool working = loop != null && loop.TryGetValue("working", out object w) && w is true, asking = loop != null && loop.TryGetValue("asking", out object a) && a is true;
+                if (working) about = Text(loop, "says") is { Length: > 0 } says ? says : Text(loop, "stage") == "claude" ? "Claude đang sửa" : "Đang trong vòng sửa";
+                if (asking) about = "Claude chờ bạn trả lời: " + Text(loop, "said");
+                if (!working && !asking) acts.Add(Press("Giao Claude sửa", "act", () => Post("/api/loop", new Dictionary<string, object> { ["ids"] = new List<object> { id } })));
+                if (!working) acts.Add(Press("Đã sửa, test lại", "act", () => Post("/api/issues/" + id + "/fixed", new Dictionary<string, object> { ["note"] = "Đánh dấu đã sửa từ Unity" })));
                 list.Add(Make<VisualElement>("problem", Make<VisualElement>("row", Say(severity, "mark mark-" + severity), Say(Text(p, "title"), "problem-title")), Make<VisualElement>("row", Say("", "mark"), Say(about, "quiet")), acts));
             }
         }

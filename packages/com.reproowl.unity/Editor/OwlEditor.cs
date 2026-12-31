@@ -64,6 +64,7 @@ namespace ReproOwl.Editor
         }
 
         private static volatile bool busy;
+        private static bool reading;   // changed files are to be read at the next tick, once the answer is on its way
 
         private static void Wake()
         {
@@ -83,7 +84,8 @@ namespace ReproOwl.Editor
 
         private static void Update()
         {
-            busy = Playing || work != null;
+            if (reading) { reading = false; AssetDatabase.Refresh(); }
+            busy = Playing || work != null || EditorApplication.isCompiling;
             double now = EditorApplication.timeSinceStartup;
             if (link == null || link.Lost)
             {
@@ -118,7 +120,7 @@ namespace ReproOwl.Editor
         private static void Hello()
         {
             Say("hello", ("path", Path.GetDirectoryName(Application.dataPath)), ("title", Application.productName), ("unity", Application.unityVersion), ("pid", System.Diagnostics.Process.GetCurrentProcess().Id),
-                ("portrait", PlayerSettings.defaultInterfaceOrientation is UIOrientation.Portrait or UIOrientation.PortraitUpsideDown), ("target", EditorUserBuildSettings.activeBuildTarget.ToString()), ("new_input", NewInput), ("devices", OwlDevices.List()));
+                ("portrait", PlayerSettings.defaultInterfaceOrientation is UIOrientation.Portrait or UIOrientation.PortraitUpsideDown), ("target", EditorUserBuildSettings.activeBuildTarget.ToString()), ("new_input", NewInput), ("can", new List<object> { "refresh" }), ("devices", OwlDevices.List()));
         }
 
         public static bool NewInput =>
@@ -154,6 +156,12 @@ namespace ReproOwl.Editor
                     if (work != null) { Say("refused", ("id", id), ("why", "Đang quét dở một lượt khác")); break; }
                     workId = id;
                     work = OwlModels.Scan(Str(m, "folder"), m.TryGetValue("only", out object o) && o is List<object> l ? l.OfType<string>().ToList() : null, (kind, body) => Say(kind, new (string, object)[] { ("id", workId) }.Concat(body).ToArray()));
+                    break;
+                case "refresh":
+                    // Unity looks for changed files when its window comes forward. Code written by someone else has to be in before it is played.
+                    if (EditorApplication.isPlayingOrWillChangePlaymode) { Say("refused", ("id", id), ("why", "Unity đang Play")); break; }
+                    Say("refreshed", ("id", id));
+                    busy = reading = true;   // delayCall never comes while the Editor is in the background
                     break;
                 case "open": Open(Str(m, "asset"), Str(m, "object")); break;
                 case "news": Changed?.Invoke(); break;
