@@ -1,0 +1,1 @@
+{"v":1,"run":"r17","seq":1,"type":"hello","token":"example","project":"my-game","build":"qa-17","unity":"6000.3.27f1","platform":"OSXPlayer","capabilities":["observe","input","reset","capture"],"viewport":[1280,720]}

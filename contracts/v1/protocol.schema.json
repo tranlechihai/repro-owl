@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reproowl/v1/protocol",
+  "title": "ReproOwl player protocol v1",
+  "description": "One JSON object per WebSocket text message. Each direction has its own seq, starting at 1.",
+  "type": "object",
+  "required": [
+    "v",
+    "run",
+    "seq",
+    "type"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "enum": [
+        "hello",
+        "ready",
+        "observe",
+        "state",
+        "act",
+        "ack",
+        "result",
+        "event",
+        "log",
+        "frame",
+        "perf",
+        "heartbeat",
+        "stop"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "hello"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "token",
+          "project",
+          "build",
+          "unity",
+          "platform",
+          "capabilities",
+          "viewport"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "build": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "viewport": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "session"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "state"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "state_rev",
+          "frame_id",
+          "mono_ms",
+          "state"
+        ],
+        "properties": {
+          "state_rev": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "act"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "id",
+          "op",
+          "timeout_ms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "op": {
+            "enum": [
+              "tap",
+              "hold",
+              "drag",
+              "key",
+              "look_at",
+              "walk_to",
+              "capture",
+              "audit",
+              "device",
+              "double",
+              "freeze",
+              "interrupt",
+              "hands",
+              "world",
+              "learn",
+              "scan",
+              "roam"
+            ]
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120000
+          },
+          "state_rev": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "xy": {
+            "$ref": "#/$defs/xy"
+          },
+          "to": {
+            "$ref": "#/$defs/xy"
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "key": {
+            "type": "string"
+          },
+          "target_hint": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "who": {
+            "enum": [
+              "person",
+              "owl"
+            ]
+          },
+          "object": {
+            "type": "string"
+          },
+          "distance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,64}$"
+          },
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "spots": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ack"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "id",
+          "accepted"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "result"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "id",
+          "status",
+          "frame_id",
+          "mono_ms",
+          "state_rev"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "handled",
+              "no_effect",
+              "timeout",
+              "aborted",
+              "error"
+            ]
+          },
+          "hit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "xy": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}
