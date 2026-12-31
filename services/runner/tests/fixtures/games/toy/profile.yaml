@@ -1,0 +1,9 @@
+project_id: toy
+title: Toy
+profile_rev: 3
+suite: [T01, T02, T03]
+limits: {wall_minutes: 2, case_minutes: 1, reproduce_attempts: 2, recoveries: 1}
+ai: {mode: "off"}
+mcp: {report_sharing: "summary", share_media: false}
+state_key: [door.open, picked]
+launch: {hello_seconds: 10, args: ["--save", "{save}"]}

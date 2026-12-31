@@ -1,0 +1,5 @@
+id: T07
+title: Explore
+group: chaos
+steps:
+  - explore: {seconds: 2, ai_seconds: 0.2}

@@ -1,0 +1,11 @@
+id: T02
+title: Wrong, then right
+controls: [T01]
+steps:
+  - tap: {ui: Wrong, until: [picked == Wrong]}
+  - tap: {ui: Confirm}
+  - check: {rule: R1, expect: [door.open == false], stays: 0.3}
+  - tap: {ui: Right, until: [picked == Right]}
+  - tap: {ui: Confirm}
+  - remember: {as: end, facts: [door.open, door.saved]}
+  - compare: {rule: R2, with: T01, at: end, facts: [door.open, door.saved]}

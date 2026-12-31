@@ -1,0 +1,5 @@
+id: T06
+title: Asks for a fact nobody sends
+group: extra
+steps:
+  - check: {rule: R1, expect: [no.such == 1], within: 0.2}

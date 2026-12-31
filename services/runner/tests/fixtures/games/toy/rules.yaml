@@ -1,0 +1,3 @@
+R1: {rev: 1, approval: approved, severity: P0, text: Wrong stays closed, broken: Opens on wrong, source: toy}
+R2: {rev: 1, approval: approved, severity: P1, text: Right opens and saves, source: toy}
+R3: {rev: 1, approval: draft, severity: P2, text: Only a question, source: toy}

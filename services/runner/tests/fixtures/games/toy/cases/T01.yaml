@@ -1,0 +1,9 @@
+id: T01
+title: Right at once
+touches: [src/*]
+smoke: true
+steps:
+  - tap: {ui: Right, until: [picked == Right]}
+  - tap: {ui: Confirm}
+  - check: {rule: R2, expect: [door.open == true, door.saved == true], within: 1}
+  - remember: {as: end, facts: [door.open, door.saved]}

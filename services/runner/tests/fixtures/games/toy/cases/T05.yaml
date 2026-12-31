@@ -1,0 +1,5 @@
+id: T05
+title: Draft rule and an unknown fact
+group: extra
+steps:
+  - check: {rule: R3, expect: [door.open == true], within: 0.2}
