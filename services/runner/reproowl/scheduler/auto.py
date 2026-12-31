@@ -59,11 +59,12 @@ def idle() -> float:
     return min(times) / 1e9 if times else 999
 
 
-def coder(source: Path, root: Path | None = None) -> float:
-    """Seconds since a Claude Code session of this project last wrote something down. Only the time of the file is looked at."""
+def coder(source: Path, root: Path | None = None, but=()) -> float:
+    """Seconds since a Claude Code session of this project last wrote something down. Only the time of the file is looked at.
+    `but`: conversations that do not count."""
     folder = (root or Path.home() / ".claude/projects") / re.sub(r"[^A-Za-z0-9]", "-", str(source))
     try:
-        return max(0.0, time.time() - max(f.stat().st_mtime for f in folder.glob("*.jsonl")))
+        return max(0.0, time.time() - max(f.stat().st_mtime for f in folder.glob("*.jsonl") if f.stem not in but))
     except (OSError, ValueError):
         return 999
 

@@ -21,8 +21,10 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setenv("REPROOWL_UI", str(tmp_path / "none"))
     from reproowl.core import room
     from reproowl.play import player
+    from reproowl.scheduler import coder
     from reproowl.server import claude
 
+    monkeypatch.setattr(coder, "program", lambda: str(tmp_path / "claude-code"))  # never the real one
     monkeypatch.setattr(claude, "ROOT", tmp_path / "claude")
     monkeypatch.setattr(claude, "hand", lambda *a: sent.append(a) or True)  # never the real VS Code
     monkeypatch.setattr(room, "_free", lambda path: 100)  # the tests are not about this machine

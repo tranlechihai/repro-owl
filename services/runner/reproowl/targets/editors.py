@@ -49,7 +49,7 @@ class Editor:
         self.state, self.mine, self.errors, self.scene, self.heard = "ready", False, "", "", time.monotonic()
         self.asked: dict[str, asyncio.Queue] = {}
         self.changed = asyncio.Event()
-        self.gone = False
+        self.gone, self.can, self.since = False, hello.get("can") or [], time.time()
 
     def card(self) -> dict:
         return {

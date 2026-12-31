@@ -19,7 +19,7 @@ class Unity:
     def __init__(self, service, folder, **hello):
         self.service, self.folder, self.hello = service, folder, hello
         self.game, self.opened, self.busy, self.faults, self.plays = None, [], "", folder / "faults", 0
-        self.scanned = None
+        self.scanned, self.scans, self.refreshed, self.broken = None, 0, 0, []
 
     async def __aenter__(self):
         self.socket = await websockets.connect(f"ws://127.0.0.1:{self.service.port}/editor")
@@ -66,6 +66,7 @@ class Unity:
                 )
                 asyncio.create_task(self.ended(self.game))
             elif m["type"] == "scan":
+                self.scans += 1
                 await self.say("scan_progress", id=m["id"], done=1, total=1, at="Assets/Crate.prefab")
                 if self.scanned:  # what the plugin answers from 0.6 on
                     from PIL import Image
@@ -110,6 +111,11 @@ class Unity:
                 )
             elif m["type"] == "open":
                 self.opened.append(m)
+            elif m["type"] == "refresh":
+                self.refreshed += 1
+                await self.say("refreshed", id=m["id"])
+                if self.broken:
+                    await self.say("state", state="ready", mine=False, errors=self.broken.pop(0), scene="Hall")
 
     async def ended(self, game):
         while game.poll() is None:

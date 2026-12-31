@@ -1,5 +1,6 @@
 """HTTP on this machine only: /player for the game, /api for the dashboard and CLI, /mcp-api for the MCP bridge with sharing rules."""
 
+import asyncio
 import json
 import os
 import shutil
@@ -24,6 +25,7 @@ from reproowl.play.engine import SYSTEM_RULES
 from reproowl.play.player import PlayerLost, Refused, Session
 from reproowl.play.scout import Scout
 from reproowl.scheduler.jobs import Runner
+from reproowl.scheduler.loop import Loop
 from reproowl.server import claude, desk, setup
 from reproowl.targets import editors, games
 
@@ -120,6 +122,26 @@ class Send(BaseModel):
     session: str = Field("", pattern=f"^({claude.ID}|)$")  # empty: a new conversation
 
 
+class Give(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=20)
+    note: str = Field("", max_length=1000)
+
+
+class Turn(BaseModel):
+    do: str = Field(pattern="^(insist|agree|stop|undo|loaded|test_again)$")
+    note: str = Field("", max_length=1000)
+
+
+class Disagree(BaseModel):
+    kind: str = Field(pattern="^(not_a_bug|not_worth_it|needs_you)$")
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+class Source(BaseModel):
+    project_id: str
+    path: str = Field(min_length=1, max_length=1000)
+
+
 class Decision(BaseModel):
     decision: str = Field(pattern="^(bug|intended|duplicate|)$")
     note: str = Field("", max_length=500)
@@ -148,7 +170,10 @@ def create(port: int = PORT) -> FastAPI:
     @asynccontextmanager
     async def life(app):
         runner.begin()
+        looping = asyncio.create_task(loop.watch())
         yield
+        looping.cancel()
+        await asyncio.gather(looping, return_exceptions=True)
         await runner.end()
         await ai.close_all()
 
@@ -246,6 +271,9 @@ def create(port: int = PORT) -> FastAPI:
             {**r, "run": run_name(r["run"])}
             for r in store.all("select run, build, outcome, at from retests where issue=? order by id", id_)
         ]
+        i["loop"] = loop.card(id_)
+        if i["loop"] and i["loop"]["stage"] == "gone" and i["status"] not in ("not_seen", "closed"):
+            i["loop"] = None  # it came back since: that round is over
         i["simulated"] = bool((store.one("select fault from builds where id=?", i["build"]) or {}).get("fault"))
         i["first_run"], i["last_run"] = run_name(i["first_run"]), run_name(i["last_run"])
         return i
@@ -339,7 +367,7 @@ def create(port: int = PORT) -> FastAPI:
             + (f"{len(issues)} lỗi" if len(issues) > 1 else "lỗi")
             + " do ReproOwl tìm được trong game này.\n\n"
             + "\n\n".join(findings.brief(i)[:1500] for i in issues[:8])
-            + "\n\nDùng tool qa_problem để xem ảnh và chi tiết từng lỗi. Tìm nguyên nhân trong code hoặc scene rồi sửa. Khi sửa xong từng lỗi, gọi qa_fixed với mã lỗi và ghi ngắn gọn đã sửa gì; ReproOwl sẽ tự test lại."
+            + "\n\nDùng tool qa_problem để xem ảnh và chi tiết từng lỗi. Tìm nguyên nhân trong code hoặc scene rồi sửa. Khi sửa xong từng lỗi, gọi qa_fixed với mã lỗi và ghi ngắn gọn đã sửa gì; ReproOwl sẽ tự test lại. Nếu xem code thấy đó không phải lỗi, không đáng sửa, hoặc cần tôi quyết thì đừng sửa, gọi qa_disagree với lý do."
         )
 
     def again(id_, build=None, attempts=None):
@@ -370,6 +398,8 @@ def create(port: int = PORT) -> FastAPI:
             {"reproduce_attempts": attempts} if attempts else None,
             parent_issue=id_,
         )
+
+    loop = Loop(store, issue_of, again)
 
     # ---------------------------------------------------------------- dashboard and CLI
     # What touches the queue is async: it has to run on the queue's own loop.
@@ -846,6 +876,29 @@ def create(port: int = PORT) -> FastAPI:
             "opened": claude.hand(folder, text, body.session),
         }
 
+    @app.post("/api/loop")
+    async def give(body: Give):
+        """Claude Code fixes or disagrees, and ReproOwl plays it again, until it is gone or a person has to decide."""
+        for id_ in body.ids:
+            shared(issue_of(id_)["project"])
+        for id_ in body.ids:
+            loop.start(id_, body.note.strip())
+        return [loop.card(id_) for id_ in body.ids]
+
+    @app.post("/api/issues/{id_}/loop")
+    async def turn(id_: str, body: Turn):
+        if body.do == "agree":
+            loop.must(id_)
+            loop.move(id_, "stopped", "Bạn đồng ý với Claude")
+            return decide(id_, Decision(decision="intended", note=body.note[:500]))
+        getattr(loop, body.do)(id_, *([body.note.strip()] if body.do == "insist" else []))
+        return issue_of(id_)
+
+    @app.post("/api/source")
+    def set_source(body: Source):
+        """Where the code of a game is, for a game that came as a finished build."""
+        return games.set_source(body.project_id, body.path)
+
     @app.get("/api/sessions")
     def sessions(project: str):
         return claude.sessions(folder_of(project))
@@ -952,6 +1005,7 @@ def create(port: int = PORT) -> FastAPI:
             "kind": i["kind"],
             "sure": i["verdict"] == "FAIL",
             "status": i["status"],
+            "loop": {k: i["loop"][k] for k in ("stage", "says", "said", "asking", "working")} if i["loop"] else None,
             "seen_in": i["last_run"],
             "where": i["spot"].get("asset") or i["spot"].get("object") or i["spot"].get("screen") or "",
         }
@@ -1036,6 +1090,12 @@ def create(port: int = PORT) -> FastAPI:
     async def m_fixed(id_: str, body: Fixed):
         shared(issue_of(id_)["project"])
         return fixed_(id_, body, "claude")
+
+    @app.post("/mcp-api/problem/{id_}/disagree")
+    async def m_disagree(id_: str, body: Disagree):
+        shared(issue_of(id_)["project"])
+        loop.object(id_, body.kind, body.reason)
+        return {"ok": True, "next": "The developer sees this and decides. Leave the code of this problem as it is."}
 
     @app.post("/mcp-api/problem/{id_}/note")
     def m_note(id_: str, body: Note):

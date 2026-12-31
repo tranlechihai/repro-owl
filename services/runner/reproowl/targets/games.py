@@ -121,6 +121,20 @@ def look_at(path: str) -> dict:
     } | {"missing": device.ready(b["platform"])}
 
 
+def set_source(project: str, path: str) -> dict:
+    """Remembers the folder with a game's code. Nothing in that folder is touched."""
+    p, folder = profiles.load(project), Path(path.strip().strip("'\"")).expanduser()
+    if not folder.is_absolute() or not folder.is_dir():
+        raise BadProfile("Không có thư mục này")
+    if len(folder.parts) < 4:
+        raise BadProfile("Thư mục này quá rộng. Chọn đúng thư mục code của game.")
+    file = paths.games() / p.id / "profile.yaml"
+    data = yaml.safe_load(file.read_text("utf-8"))
+    data["source"] = {**(data.get("source") or {}), "path": str(folder)}
+    file.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), "utf-8")
+    return {"project": p.id, "path": str(folder)}
+
+
 def add_bundle(store: Store, path: str, project: str = "") -> dict:
     """A finished build joins its game, or begins one. It is copied, so that building again over the same file does not change what was tested."""
     b = bundle.read(path.strip().strip("'\""))

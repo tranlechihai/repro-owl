@@ -34,6 +34,8 @@ create table if not exists prefs(project text not null, key text not null, value
 create table if not exists cards(id integer primary key autoincrement, project text not null, card text not null, run integer, outcome text not null, note text not null default '', at text not null);
 create table if not exists stretches(id integer primary key autoincrement, project text not null, n integer not null, chapter text not null, title text not null, goal text not null, done text not null default '', right text not null default '',
   source text not null default '', status text not null default 'new', times integer not null default 0, run integer, note text not null default '', at text not null);
+create table if not exists loops(issue text primary key, project text not null, stage text not null, round integer not null default 1, says text not null default '', session text not null default '',
+  run integer, at text not null, data text not null default '{}');
 create index if not exists cards_project on cards(project, card);
 create index if not exists issue_log_issue on issue_log(issue);
 create index if not exists attempts_run on attempts(run);
