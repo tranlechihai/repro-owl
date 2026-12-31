@@ -1,0 +1,22 @@
+# Private data: games, builds, evidence, database, AI key
+/workspace/
+
+# Generated
+/ReproOwl.app/
+/examples/**/*.app/
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local settings
+.mcp.json
+.env
+.env.*
+.claude/
+.idea/
+.vscode/
+.DS_Store
