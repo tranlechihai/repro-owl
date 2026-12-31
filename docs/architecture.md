@@ -21,7 +21,7 @@ Everything runs on one Mac except the vision model. The runner accepts connectio
 | `brain` | Questions to the model, playbooks for each genre and the knowledge it can look up |
 | `play` | Playing a game, watching for faults, and replaying problems |
 | `targets` | Unity Editor, builds, simulators and phones |
-| `scheduler` | Queue of runs, and optional tests after code changes |
+| `scheduler` | Queue of runs, the fix loop with Claude Code, and optional tests after code changes |
 | `server` | HTTP API, project setup and the link to Claude Code |
 
 ## How a test runs
@@ -34,6 +34,28 @@ Everything runs on one Mac except the vision model. The runner accepts connectio
 
 An answer from the model is a suggestion. What can be measured is measured, and anything that rests only on the model's
 opinion is marked as suspected.
+
+## The fix loop
+
+```mermaid
+stateDiagram-v2
+    [*] --> Claude: given by a person
+    Claude --> Retest: code changed
+    Claude --> Person: disagrees or needs something
+    Person --> Claude: fix it anyway
+    Person --> [*]: accepted
+    Retest --> [*]: gone
+    Retest --> Claude: still there
+    Retest --> Person: still there after three rounds
+```
+
+`scheduler/loop.py` moves each problem along, and `scheduler/coder.py` runs Claude Code without a window. A hook keeps
+the original of every file before its first change, and refuses files outside the game's folder and scene files. Only
+one problem of a project is with Claude Code at a time, and it waits while another Claude Code session is working in
+that project.
+
+What was measured is measured again. A problem that only the model can judge counts as gone when two readings of the
+pictures agree. For a control that does nothing, the pictures before and after the press are compared as well.
 
 ## Unity package
 

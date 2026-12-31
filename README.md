@@ -29,7 +29,7 @@ Unity Editor. No test scripts are needed.
 - Inspects 3D models, frame time and memory allocations in Unity projects
 - Replays each new problem, removes the steps that are not needed and records a clip
 - Keeps measured problems apart from those the AI only suspects
-- Shares problems with Claude Code over MCP and replays them after a fix
+- Hands a problem to Claude Code, which fixes it or argues against it, then replays the same steps to check
 - Works with a vision model on your own server
 
 ## Requirements
@@ -74,6 +74,9 @@ window in Unity:
 ./owl setup /path/to/MyGame            # add --claude to connect Claude Code too
 ./owl test my-game --wish "try the shop" --minutes 8
 ```
+
+**Fix a problem.** Press **Giao Claude sửa** (Give to Claude) on a problem. Claude Code changes the code, or says why it
+should stay as it is. ReproOwl then replays the problem and sends it back if it is still there, up to three times.
 
 See [Getting started](docs/getting-started.md) for the full setup.
 

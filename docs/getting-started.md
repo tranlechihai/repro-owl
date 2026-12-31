@@ -64,6 +64,24 @@ mcp:
   share_media: true
 ```
 
+## Let Claude Code fix a problem
+
+This needs [Claude Code](https://claude.com/claude-code) installed and signed in on the same Mac. It uses your own
+Claude account.
+
+1. Open a problem and press **Giao Claude sửa**. Several can be chosen at once. For a game that came as a finished
+   build, ReproOwl asks once where its code is.
+2. Claude Code looks for the cause. It changes the code, disagrees, or says what it needs from you.
+3. After a change, ReproOwl replays the same steps. In the Unity Editor this starts by itself. For a build, add the
+   new build and every problem that waits for it is replayed.
+4. If the problem is still there, it goes back to Claude Code, for at most three rounds.
+
+When Claude Code disagrees, nothing is changed. Read its reason and either accept it or have the problem fixed anyway.
+
+Claude Code can read and edit files in the game's folder only. It cannot run commands or change scene files, and one
+round is limited to 15 minutes and 5 USD. The changes are shown on the problem's page and can be taken back there.
+Nothing is committed to Git.
+
 ## Commands
 
 ```sh
