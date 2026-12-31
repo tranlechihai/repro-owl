@@ -1,0 +1,8 @@
+{
+  "name": "com.reproowl.unity",
+  "version": "0.6.0",
+  "displayName": "ReproOwl",
+  "description": "AI tester for Unity games: plays the game in the open Editor or in a QA build, checks UI on many phones, speed and 3D models, and reports to the local ReproOwl service. Left out of ordinary builds.",
+  "unity": "6000.0",
+  "dependencies": {"com.unity.inputsystem": "1.11.0", "com.unity.ugui": "2.0.0", "com.unity.modules.physics": "1.0.0", "com.unity.modules.animation": "1.0.0"}
+}

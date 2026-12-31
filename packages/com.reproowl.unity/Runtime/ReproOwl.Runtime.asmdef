@@ -1,0 +1,7 @@
+{
+    "name": "ReproOwl.Runtime",
+    "rootNamespace": "ReproOwl",
+    "references": ["Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro"],
+    "autoReferenced": true,
+    "defineConstraints": ["UNITY_EDITOR || REPROOWL_QA"]
+}

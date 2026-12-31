@@ -1,0 +1,7 @@
+{
+    "name": "ReproOwl.Editor",
+    "rootNamespace": "ReproOwl.Editor",
+    "references": ["ReproOwl.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}
