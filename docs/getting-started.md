@@ -1,0 +1,79 @@
+# Getting started
+
+Install ReproOwl as described in the [README](../README.md#installation) and start it with `./owl up`, then follow the
+steps for what you want to test. The service listens on this Mac only.
+
+## Connect a model
+
+ReproOwl does not download or run a model. It talks to a server of yours that offers an OpenAI-compatible API.
+
+Open **Cài đặt** (Settings), then **AI**, and enter the address, key and model name. Leave the model empty to use the
+one the server offers. Start with 2 questions at a time and raise it if the server keeps up. ReproOwl then asks a few
+test questions and sends a test picture. Testing builds needs a model that can read pictures.
+
+The same from a terminal:
+
+```sh
+./owl ai http://192.168.1.20:8000 --slots 2
+```
+
+- The key is stored in `workspace/ai/key`, readable by your account only. `REPROOWL_AI_KEY` overrides it.
+- An address outside your own network has to be allowed explicitly, because screenshots are sent to it.
+- If the connection fails, check that the server listens on `0.0.0.0` and that its firewall allows the port.
+
+## Test an iOS build
+
+1. Install an iOS simulator in Xcode, under Settings, Components.
+2. Open **Thêm game** (Add game). Archives made on this Mac are listed, or choose an `.ipa`, `.xcarchive` or `.app`.
+3. Start a test on the **Test** page.
+
+ReproOwl copies the build, so the original stays as it is. It creates simulators of its own, shuts them down after each
+test, and leaves yours alone. A newer build of the same game joins that game automatically.
+
+A simulator says nothing about the speed or heat of a real phone, so those are not reported.
+
+## Test in the Unity Editor
+
+The project needs Unity 6 and Active Input Handling set to `Input System Package` or `Both`.
+
+```sh
+./owl setup /path/to/MyGame
+```
+
+This adds one line to `Packages/manifest.json`. Switch to Unity so that it loads the package, then open the test window
+from the **ReproOwl** menu. A green dot means it is connected. The line points to a folder on your Mac, so do not
+commit it. Remove it with `./owl setup --remove /path/to/MyGame`.
+
+During a test Unity enters Play mode by itself. Save files and PlayerPrefs are put aside first and restored afterwards.
+
+## Connect Claude Code
+
+```sh
+./owl setup --claude /path/to/MyGame
+```
+
+This adds the `reproowl` server to the project's `.mcp.json`. Reopen Claude Code in that project and approve the server.
+Claude can then list problems, open their screenshots and steps, and report a fix. ReproOwl replays the problem and says
+whether it is gone.
+
+What Claude may see is set for each game in `workspace/games/<game>/profile.yaml`:
+
+```yaml
+mcp:
+  report_sharing: full # full, summary or off
+  share_media: true
+```
+
+## Commands
+
+```sh
+./owl up | down | status | issues
+./owl test my-game --wish "try the shop" --minutes 8
+./owl test my-game --models        # inspect the 3D models of a Unity project
+./owl game build my-game           # build a separate QA copy of a Unity project
+```
+
+## Private data
+
+Games, builds, screenshots, the database and the AI key are kept in `workspace/`, which Git ignores. Set
+`REPROOWL_HOME` to keep them somewhere else.
