@@ -1,0 +1,3 @@
+#!/bin/sh
+# ./owl up | status | run my-game <build> | report r1 | ...
+exec "$(dirname "$0")/services/runner/.venv/bin/reproowl" "$@"
