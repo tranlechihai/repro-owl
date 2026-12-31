@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 GRID = (48, 27)
 CELLS = GRID[0] * GRID[1]
 MOVED, FLASHED = 14, 40  # grey levels of a cell
+STIRRED = 0.0005  # of a picture that has to differ after a press; one changed word on a button gives 0.004
 SHARE = 0.06  # of the picture that has to flash; a bullet or a coin that flies past is smaller
 
 
@@ -40,6 +41,19 @@ def changed(a: Path, b: Path, box=None) -> float:
                 im.convert("L").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX).tobytes()
             )
     return sum(abs(x - y) > 24 for x, y in zip(*cells)) / len(cells[0]) if len(cells[0]) == len(cells[1]) else 1.0
+
+
+def identical(a: Path, b: Path) -> bool:
+    """Nothing at all happened between two pictures. In colour: a switch may go from green to a red that is just as dark."""
+    cells = []
+    for file in (a, b):
+        with Image.open(file) as im:
+            k = 320 / max(im.size)
+            size = max(1, round(im.width * k)), max(1, round(im.height * k))
+            cells.append(im.convert("RGB").resize(size, Image.BOX).tobytes())
+    if len(cells[0]) != len(cells[1]):
+        return False
+    return sum(abs(x - y) > 24 for x, y in zip(*cells)) < STIRRED * len(cells[0]) / 3
 
 
 def answered(calm: Path, before: Path, after: Path) -> bool:

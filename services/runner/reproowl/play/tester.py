@@ -1141,6 +1141,7 @@ class Tester(Gaze):
     async def _follow(self, n, path, place, label, strict=False):
         """The way there as it was walked. Where the game no longer answers to it, the AI finds its own."""
         presses, k = len([s for s in path if not {"pause", "start"} & set(s)]), 0
+        self.earlier = None
         try:
             for s in path:
                 kind, body = next(iter(s.items()))
@@ -1150,6 +1151,8 @@ class Tester(Gaze):
                 if kind not in ("pause", "start"):
                     k += 1
                     self.reel and self.reel.say(k, presses, s)
+                    if k == presses and self.compares:
+                        self.earlier = await self._photo("before")
                 await getattr(self, "_" + kind)(n, dict(body) if isinstance(body, dict) else {"_": body})
             await self._settle(1.0)
             if self.trail is not None:
@@ -1202,6 +1205,7 @@ class Tester(Gaze):
         r, still, seen, shot = body["recipe"], None, "", None
         self.devices, self.checks = [], set()
         check = r.get("check")
+        self.compares = check == "claim"
         since = len([l for s in self.sessions for l in s.logs])
         try:
             await self._follow(
@@ -1318,7 +1322,11 @@ class Tester(Gaze):
             if self.mind is None or self.mind.provider is None:
                 raise Stuck("cần AI để xem lại lỗi này")
             answer = await self.mind.still_there(
-                self.profile, r.get("question") or "", self._facts(), str(self.folder / shot) if shot else None
+                self.profile,
+                r.get("question") or "",
+                self._facts(),
+                str(self.folder / shot) if shot else None,
+                str(self.folder / self.earlier) if self.earlier and not self.own else None,
             )
             still, seen = {"yes": True, "no": False}.get(answer["answer"]), answer["because"]
         self.mine["recheck"] = {"still": still, "seen": seen}
