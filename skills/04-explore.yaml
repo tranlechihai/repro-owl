@@ -1,0 +1,7 @@
+skill_id: explore.least_tried
+version: 1
+title: Khám phá
+status: ready
+needs: [observe, input, reset]
+does: Ưu tiên việc chưa thử ở mỗi nơi, không cần biết luật chơi.
+verifies: Game không thoát, không báo exception, người chơi không kẹt.

@@ -1,0 +1,7 @@
+skill_id: save.resume
+version: 1
+title: Thoát rồi chơi tiếp
+status: ready
+needs: [observe, input, reset, save_read]
+does: Đóng hẳn game ở một điểm lưu, mở lại trên cùng file lưu, chọn Tiếp tục.
+verifies: Đúng bước, đúng vật phẩm và khóa đã mở.

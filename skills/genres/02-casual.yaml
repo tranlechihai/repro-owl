@@ -1,0 +1,37 @@
+id: casual
+title: "Giải trí nhanh"
+signs: "hyper casual, arcade, one-tap, endless, reflex games with a score and quick restarts"
+sight: "Bright shapes, floating coins and rewards, bouncing and oversized things are the style. Wrong is: a thing cut off, a missing picture, a character sunk in the ground."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: casual.fast-retry
+  title: "Chơi lại liên tục thật nhanh"
+  goal: "Thua rồi bấm chơi lại ngay, làm năm lần liền"
+  right: "Lần nào cũng bắt đầu sạch, game không chậm dần"
+  why: "Mỗi lần chơi lại sót một ít thì sau vài phút là chậm hoặc lỗi"
+  severity: P1
+- id: casual.best-score
+  title: "Điểm cao nhất"
+  goal: "Chơi được một điểm số, rồi chơi lại và được điểm thấp hơn"
+  right: "Điểm cao nhất giữ nguyên, chỉ tăng khi vượt qua"
+  why: "Điểm thấp ghi đè điểm cao"
+  severity: P1
+- id: casual.retry-double
+  title: "Bấm chơi lại hai lần thật nhanh"
+  goal: "Tới bảng thua có nút chơi lại đang bấm được"
+  right: "Chỉ mở một lượt mới, không chạy hai màn chồng nhau"
+  why: "Bấm đôi nạp cảnh hai lần"
+  severity: P1
+  drill: double
+- id: casual.idle-hand
+  title: "Không bấm gì cả"
+  goal: "Vào chơi rồi không làm gì cho tới khi có kết quả"
+  right: "Game thua hoặc chờ hợp lý, không tự thắng, không đơ"
+  why: "Đứng yên mà vẫn được điểm"
+  severity: P2
+- id: casual.skin
+  title: "Đổi hình nhân vật"
+  goal: "Mở mục nhân vật hoặc hình nền, chọn cái khác rồi vào chơi"
+  right: "Hình đã chọn được dùng trong màn, cái chưa có thì không chọn được"
+  why: "Chọn được đồ chưa mua"
+  severity: P2

@@ -1,0 +1,7 @@
+skill_id: visual.frame_watch
+version: 1
+title: Hình lỗi chỉ 1 tới 3 frame
+status: ready
+needs: [observe, capture]
+does: Theo dõi từng frame, giữ ba ảnh trước, trong và sau chỗ nghi ngờ.
+verifies: Chỉ đưa ra để người xem, không tự kết luận là lỗi.

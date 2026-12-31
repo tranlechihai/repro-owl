@@ -1,0 +1,46 @@
+id: idle
+title: "Nhàn rỗi, bấm để kiếm"
+signs: "idle, clicker, incremental, tycoon with income over time, offline earnings, prestige"
+sight: "Numbers, coins and upgrades float over the scene on purpose. Wrong is: a building or worker outside its plot, two in one place, an empty frame where a picture belongs."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: idle.offline
+  title: "Đóng game rồi nhận tiền lúc vắng"
+  goal: "Chơi tới khi có thu nhập tự động, rồi dừng ở màn hình hiện tiền"
+  right: "Mở lại thì tiền không ít hơn lúc tắt, tiền lúc vắng là số dương hợp lý"
+  why: "Lỗi tính tiền lúc vắng là phàn nàn thường gặp nhất của loại game này"
+  severity: P0
+  drill: relaunch
+  source: "https://bugnet.io/blog/bug-tracking-for-idle-and-incremental-games"
+- id: idle.collect-twice
+  title: "Thu tiền hai lần thật nhanh"
+  goal: "Tới chỗ có nút thu tiền hoặc nhận tiền lúc vắng đang bấm được"
+  right: "Chỉ thu được một lần"
+  why: "Bấm đôi nhân đôi tiền"
+  severity: P1
+  drill: double
+- id: idle.big-number
+  title: "Số thật lớn"
+  goal: "Nâng cấp liên tục để tiền tăng nhanh nhất có thể trong thời gian cho phép"
+  right: "Số luôn đọc được, có đơn vị K, M, B, không thành NaN, Infinity, số âm hay tràn khung"
+  why: "Tràn số sau khi vắng lâu nằm trong các nguyên nhân hay gặp"
+  severity: P1
+  source: "https://bugnet.io/blog/bug-tracking-for-idle-and-incremental-games"
+- id: idle.buy-max
+  title: "Mua nhiều một lúc"
+  goal: "Dùng nút mua nhiều hoặc mua tối đa với số tiền đang có"
+  right: "Tổng tiền trừ đúng, không âm, cấp tăng đúng số lần mua"
+  why: "Cộng dồn giá nhiều cấp hay tính sai"
+  severity: P1
+- id: idle.prestige
+  title: "Làm lại từ đầu để lấy thưởng"
+  goal: "Dùng chức năng làm lại, tái sinh hoặc prestige nếu có"
+  right: "Mất đúng những thứ đã báo, giữ đúng những thứ đã hứa, điểm thưởng cộng một lần"
+  why: "Một lần làm lại sai là mất nhiều tuần chơi"
+  severity: P0
+- id: idle.boost-stack
+  title: "Chồng nhiều phần tăng tốc"
+  goal: "Bật một phần tăng thu nhập, rồi bật thêm lần nữa hoặc bật cái khác"
+  right: "Thời gian và hệ số cộng đúng như ghi, hết giờ thì thu nhập về mức cũ"
+  why: "Hệ số chồng sai làm hỏng cân bằng"
+  severity: P2

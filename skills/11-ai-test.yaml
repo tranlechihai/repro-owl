@@ -1,0 +1,7 @@
+skill_id: ai.test
+version: 1
+title: AI tự test game
+status: ready
+needs: [observe, input]
+does: AI chọn điều đáng thử, tự chơi, và ở mỗi màn mới thì đo giao diện trên từng máy, đo tốc độ và đọc Console. Có bộ tình huống cho 12 thể loại game, và tự làm phép thử tắt mở lại, bị ngắt giữa chừng, bấm hai lần. Chưa nối AI thì vẫn tự bấm thử và đo.
+verifies: Nút và chữ không bị cắt hay che, không có lỗi trong Console, không khựng hình, số không hỏng, tiền và tiến trình không mất, người chơi không bị kẹt. Điều AI chỉ nghi ngờ thì chờ người xem.

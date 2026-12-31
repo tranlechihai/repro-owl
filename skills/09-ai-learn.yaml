@@ -1,0 +1,7 @@
+skill_id: ai.learn
+version: 1
+title: AI làm quen với game
+status: ready
+needs: [observe, input, reset, ai]
+does: Tự mở game, thử từng màn và từng nút, ghi lại cách chơi rồi đề xuất ca kiểm tra.
+verifies: Game không tự thoát và không có lỗi trong log khi AI chơi. Ca và luật đề xuất chờ người duyệt.

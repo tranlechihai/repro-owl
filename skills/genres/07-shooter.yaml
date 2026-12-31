@@ -1,0 +1,38 @@
+id: shooter
+title: "Bắn súng"
+signs: "first or third person shooter, top-down shooter, gun combat with ammo and reload"
+sight: "The weapon and hands at the edge of the view belong to the player; bullets and marks may float. Wrong is: a weapon through a wall or away from the hand, an enemy inside a wall or off the ground, a body lying in the air."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: shooter.empty-gun
+  title: "Bắn hết đạn"
+  goal: "Bắn tới hết đạn rồi bấm bắn và nạp tiếp"
+  right: "Số đạn không âm, hết thì không bắn được, nạp đúng số đạn còn lại"
+  why: "Đạn âm hoặc nạp ra đạn vô hạn"
+  severity: P1
+- id: shooter.reload-swap
+  title: "Đổi súng khi đang nạp"
+  goal: "Bấm nạp đạn rồi đổi súng ngay, sau đó đổi lại"
+  right: "Nạp bị hủy hoặc hoàn tất rõ ràng, số đạn đúng"
+  why: "Đổi súng để bỏ qua thời gian nạp"
+  severity: P2
+- id: shooter.wall
+  title: "Đi và bắn sát tường"
+  goal: "Áp sát tường, góc, vật cản rồi nhìn quanh và bắn"
+  right: "Camera và súng không xuyên tường, đạn không xuyên qua vật cản"
+  why: "Nhìn xuyên tường là lợi thế không công bằng"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: shooter.die-reload
+  title: "Chết khi đang nạp đạn"
+  goal: "Để nhân vật chết khi đang nạp, đang ngắm hoặc đang đổi súng"
+  right: "Sống lại thì súng dùng được bình thường"
+  why: "Trạng thái ngắm hoặc nạp còn kẹt lại"
+  severity: P1
+- id: shooter.enemy-stuck
+  title: "Kẻ địch không tới được"
+  goal: "Đứng ở chỗ cao, sau vật cản hoặc góc khuất khi có kẻ địch"
+  right: "Kẻ địch tìm đường khác hoặc có cách phản ứng, màn vẫn hoàn thành được"
+  why: "Kẻ địch kẹt làm màn không thể qua"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"

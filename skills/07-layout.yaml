@@ -1,0 +1,7 @@
+skill_id: ui.layout
+version: 2
+title: Giao diện trên nhiều máy
+status: ready
+needs: [observe, input, capture, devices]
+does: Đổi Device Simulator qua từng máy ở cùng một màn rồi đo từng nút và chữ. Nằm trong lượt AI tự test.
+verifies: Nút và chữ không bị cắt, không nằm dưới tai thỏ, không bị che và đủ to để bấm.

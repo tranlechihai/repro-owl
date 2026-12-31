@@ -1,0 +1,45 @@
+id: strategy
+title: "Chiến thuật, thủ thành"
+signs: "tower defense, real-time or turn-based strategy, base building, waves of enemies"
+sight: "Health bars, flags and marks float over units on purpose, and units may be large next to buildings. Wrong is: a unit inside a building or another unit, a building on water or half off its place, a hole in the map."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: strategy.sell-tower
+  title: "Xây rồi bán ngay"
+  goal: "Xây một công trình rồi bán, lặp lại vài lần"
+  right: "Tiền hoàn đúng luật, không bao giờ nhiều hơn tiền đã bỏ ra"
+  why: "Xây rồi bán để in tiền"
+  severity: P1
+- id: strategy.last-enemy
+  title: "Kẻ địch cuối cùng"
+  goal: "Chơi tới khi chỉ còn một kẻ địch của đợt cuối"
+  right: "Hạ xong thì thắng ngay, đợt kế tiếp hoặc bảng thắng hiện ra"
+  why: "Một kẻ địch kẹt làm đợt không bao giờ hết"
+  severity: P0
+  source: "https://arxiv.org/abs/2311.16645"
+- id: strategy.last-life
+  title: "Mất mạng cuối cùng lúc đang thắng"
+  goal: "Để kẻ địch lọt vào cho tới khi còn một mạng rồi thua"
+  right: "Thua đúng một lần, không vừa thua vừa thắng, không chơi tiếp được với mạng âm"
+  why: "Mạng âm mà trận vẫn chạy"
+  severity: P1
+- id: strategy.build-block
+  title: "Xây chặn đường"
+  goal: "Xây ở chỗ chặn đường đi, chỗ đã có công trình hoặc ngoài ranh giới"
+  right: "Bị từ chối và không trừ tiền"
+  why: "Chặn kín đường làm kẻ địch xuyên tường hoặc đứng yên"
+  severity: P1
+  source: "https://bugcrawl.qawerk.com/weekly-bug-crawl/bugs-found-in-alien-creeps-tower-defense-for-ios/"
+- id: strategy.speed-pause
+  title: "Tăng tốc rồi tạm dừng"
+  goal: "Bật tăng tốc giữa đợt, tạm dừng, đổi tốc độ, chơi tiếp"
+  right: "Tốc độ giữ đúng mức đã chọn, đợt địch không nhảy cóc"
+  why: "Đổi tốc độ làm lệch đồng hồ của đợt"
+  severity: P2
+- id: strategy.refresh
+  title: "Làm mới danh sách lựa chọn"
+  goal: "Bấm làm mới hoặc đổi thẻ kỹ năng, quân lính nhiều lần"
+  right: "Danh sách đổi thật, tiền trừ đúng mỗi lần"
+  why: "Bấm làm mới mà không đổi đã gặp ở game đã phát hành"
+  severity: P1
+  source: "https://bugcrawl.qawerk.com/weekly-bug-crawl/bugs-found-in-boom-castle-tower-defense-td-for-ios/"

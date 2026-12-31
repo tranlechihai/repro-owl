@@ -1,0 +1,47 @@
+id: adventure
+title: "Phiêu lưu, khám phá"
+signs: "first person exploration, escape room, horror, investigation, lab or story tasks with objects to use and steps to complete"
+sight: "Clues may glow or be outlined. Wrong is: a thing the player should pick up inside a wall or in the air, a door without a frame, a room open to nothing."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: adventure.step-early
+  title: "Làm bước sau trước bước trước"
+  goal: "Dùng đồ vật hoặc tới chỗ của bước sau khi bước hiện tại chưa xong"
+  right: "Game chặn lại hoặc nhận ra, nhiệm vụ không bị kẹt"
+  why: "Làm sai thứ tự gây kẹt là lỗi nặng nhất của loại game này"
+  severity: P0
+  source: "https://qawerk.com/blog/game-functionality-testing/"
+- id: adventure.drop-key
+  title: "Bỏ đồ quan trọng"
+  goal: "Cầm món đồ cần cho nhiệm vụ rồi bỏ ở chỗ khó lấy hoặc đi thật xa"
+  right: "Lấy lại được hoặc món đồ quay về chỗ cũ"
+  why: "Mất đồ nhiệm vụ là không qua được nữa"
+  severity: P0
+  source: "https://arxiv.org/abs/2311.16645"
+- id: adventure.use-wrong
+  title: "Dùng sai đồ vật"
+  goal: "Thử dùng từng đồ vật ở chỗ không phải của nó"
+  right: "Có phản hồi rõ, đồ không mất, không mở khóa nhầm"
+  why: "Game nhận nhầm đáp án sai"
+  severity: P1
+- id: adventure.reopen-step
+  title: "Tắt game giữa nhiệm vụ"
+  goal: "Làm xong ít nhất một bước của nhiệm vụ"
+  right: "Mở lại thì tiếp tục từ bước đó hoặc điểm lưu gần nhất, đồ và cửa đúng trạng thái"
+  why: "Nhiệm vụ đã xong mà cửa vẫn khóa"
+  severity: P0
+  drill: relaunch
+  source: "https://qawerk.com/blog/game-functionality-testing/"
+- id: adventure.leave-talk
+  title: "Bỏ đi giữa cuộc nói chuyện"
+  goal: "Đang xem hội thoại, tài liệu hoặc màn hình trong game thì bấm thoát hoặc đi chỗ khác"
+  right: "Điều khiển trở lại bình thường, mở lại xem được"
+  why: "Mất chuột hoặc mất điều khiển sau khi đóng"
+  severity: P1
+- id: adventure.reach-all
+  title: "Chạm vào mọi thứ dùng được"
+  goal: "Đi tới từng đồ vật có thể tương tác và thử một lần"
+  right: "Đồ nào cũng tới được và có phản hồi"
+  why: "Chỗ không tới được làm nhiệm vụ bế tắc"
+  severity: P2
+  source: "https://arxiv.org/abs/2311.16645"

@@ -1,0 +1,7 @@
+skill_id: ai.play
+version: 1
+title: AI chơi tới mục tiêu
+status: ready
+needs: [observe, input, reset, ai]
+does: Nhận mục tiêu bằng lời, tự tìm cách chơi tới đó bằng chuột và phím thật.
+verifies: Đã tới mục tiêu hay chưa, xác nhận bằng trạng thái game. Không tới được là chưa kiểm tra, không phải lỗi.

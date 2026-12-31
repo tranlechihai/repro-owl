@@ -1,0 +1,45 @@
+id: card
+title: "Bài, cờ, theo lượt"
+signs: "card battler, deck builder, board game, chess, turn-based games"
+sight: "Cards may overlap in a hand and float while dealt. Wrong is: a card upside down among open ones, two cards exactly on each other outside a pile, a card off the table, a card without a face."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: card.empty-deck
+  title: "Rút khi hết bài"
+  goal: "Chơi tới khi chồng bài hết rồi rút thêm"
+  right: "Xáo lại hoặc xử lý theo luật, không đơ, số bài không âm"
+  why: "Hết bài là ranh giới hay bị quên"
+  severity: P1
+- id: card.wrong-turn
+  title: "Đánh khi chưa tới lượt"
+  goal: "Bấm đánh bài hoặc đi quân trong lượt của đối thủ hoặc khi hiệu ứng đang chạy"
+  right: "Không có gì được tính cho tới lượt của mình"
+  why: "Đánh chen vào lượt đối thủ"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: card.end-turn-twice
+  title: "Kết thúc lượt hai lần"
+  goal: "Tới lượt của mình, nút kết thúc lượt đang bấm được"
+  right: "Chỉ qua đúng một lượt"
+  why: "Bấm đôi mất luôn lượt sau"
+  severity: P1
+  drill: double
+- id: card.die-on-own
+  title: "Thắng thua do hiệu ứng"
+  goal: "Làm cho trận kết thúc bằng một hiệu ứng thay vì một đòn đánh thường, nếu được"
+  right: "Trận kết thúc ngay và đúng người thắng"
+  why: "Hiệu ứng ghi đè lên lúc kết thúc trận làm game kẹt"
+  severity: P1
+  source: "https://itch.io/post/6160539"
+- id: card.no-energy
+  title: "Đánh lá không đủ điểm"
+  goal: "Bấm lá bài đắt hơn số năng lượng đang có"
+  right: "Bị chặn, bài còn trên tay, năng lượng không âm"
+  why: "Năng lượng âm"
+  severity: P1
+- id: card.undo
+  title: "Đi lại nước cũ"
+  goal: "Nếu có nút đi lại, đi vài nước rồi hoàn tác tới đầu và đi tiếp"
+  right: "Bàn cờ, điểm và lượt khớp hoàn toàn với trước đó"
+  why: "Hoàn tác trả quân nhưng không trả điểm"
+  severity: P2

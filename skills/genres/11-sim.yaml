@@ -1,0 +1,39 @@
+id: sim
+title: "Mô phỏng, quản lý, nông trại"
+signs: "farming, cooking, city building, management, life simulation, crafting"
+sight: "The place should look as in real life: gravity, sizes, how things are held, which way a sign reads, what belongs in such a room. Wrong is anything a person working there would point at."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: sim.storage-full
+  title: "Kho đầy"
+  goal: "Thu hoạch hoặc sản xuất tới khi kho đầy rồi làm tiếp"
+  right: "Báo đầy, sản phẩm chờ lại chứ không mất"
+  why: "Mất sản phẩm khi kho đầy"
+  severity: P1
+- id: sim.timer-back
+  title: "Rời đi khi đang sản xuất"
+  goal: "Bắt đầu một việc cần thời gian"
+  right: "Mở lại thì việc đó còn đó và chạy tiếp hoặc đã xong, nguyên liệu không mất"
+  why: "Tắt game là mất công đang làm"
+  severity: P1
+  drill: relaunch
+  source: "https://bugnet.io/blog/bug-tracking-for-idle-and-incremental-games"
+- id: sim.cancel-refund
+  title: "Hủy việc đang làm"
+  goal: "Bắt đầu xây hoặc sản xuất rồi hủy, lặp lại vài lần"
+  right: "Hoàn lại đúng luật, không bao giờ nhiều hơn đã bỏ ra"
+  why: "Hủy rồi bắt đầu lại để nhân nguyên liệu"
+  severity: P1
+- id: sim.move-building
+  title: "Dời và đặt chồng"
+  goal: "Dời một công trình vào chỗ đã có đồ hoặc ra ngoài ranh giới"
+  right: "Bị chặn, công trình cũ còn nguyên"
+  why: "Công trình chồng nhau hoặc biến mất"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: sim.order-short
+  title: "Giao đơn thiếu hàng"
+  goal: "Bấm giao một đơn hàng khi chưa đủ đồ"
+  right: "Không giao được, kho không âm"
+  why: "Kho âm vì giao thiếu"
+  severity: P1

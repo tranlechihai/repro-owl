@@ -1,0 +1,51 @@
+id: rpg
+title: "Nhập vai"
+signs: "role playing with characters, stats, equipment, quests, combat, skills; includes ARPG and gacha"
+sight: "Magic, glowing marks, floating crystals, giant beasts and weapons on the back are right when the world is a fantasy. Wrong is: a character or building off the ground without magic, an arm or cloak through the body, a weapon away from the hand, a hole in the land."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: rpg.quest-order
+  title: "Làm nhiệm vụ sai thứ tự"
+  goal: "Làm bước sau của một nhiệm vụ trước khi nói chuyện hoặc nhận nhiệm vụ đó"
+  right: "Game nhận ra việc đã làm hoặc chặn lại rõ ràng, nhiệm vụ vẫn hoàn thành được"
+  why: "Nhiệm vụ chờ một cuộc nói chuyện không bao giờ xảy ra nữa"
+  severity: P1
+  source: "https://qawerk.com/blog/game-functionality-testing/"
+- id: rpg.equip-swap
+  title: "Mặc và tháo đồ nhiều lần"
+  goal: "Mặc, tháo rồi mặc lại cùng một món nhiều lần"
+  right: "Chỉ số về đúng như cũ sau mỗi vòng, món đồ không nhân đôi hay mất"
+  why: "Chỉ số cộng dồn sau mỗi lần mặc là lỗi kinh điển"
+  severity: P1
+- id: rpg.bag-full
+  title: "Nhận đồ khi túi đầy"
+  goal: "Làm đầy túi đồ rồi nhặt hoặc nhận thêm phần thưởng"
+  right: "Có báo túi đầy, phần thưởng được giữ lại chứ không mất"
+  why: "Mất đồ hiếm vì túi đầy"
+  severity: P1
+- id: rpg.save-in-fight
+  title: "Tắt game giữa trận"
+  goal: "Vào một trận đánh, đánh vài lượt"
+  right: "Mở lại thì tiền, cấp và đồ còn nguyên, không kẹt trong trận hỏng"
+  why: "Lưu giữa trận là thời điểm rủi ro nhất"
+  severity: P0
+  drill: relaunch
+  source: "https://qawerk.com/blog/game-functionality-testing/"
+- id: rpg.die-revive
+  title: "Chết rồi hồi sinh"
+  goal: "Để nhân vật chết rồi hồi sinh hoặc chơi lại"
+  right: "Máu đầy lại, điều khiển được, kẻ địch và nhiệm vụ ở trạng thái hợp lý"
+  why: "Hồi sinh mà vẫn mang trạng thái chết"
+  severity: P1
+- id: rpg.level-up
+  title: "Lên cấp"
+  goal: "Kiếm đủ kinh nghiệm để lên cấp, nếu được thì lên nhiều cấp một lúc"
+  right: "Cấp, chỉ số và điểm kỹ năng tăng đúng số cấp, kinh nghiệm thừa được giữ"
+  why: "Lên nhiều cấp một lúc hay bỏ sót thưởng"
+  severity: P1
+- id: rpg.sell-worn
+  title: "Bán hoặc phân rã đồ đang mặc"
+  goal: "Thử bán, phân rã hoặc nâng cấp món đang mặc hoặc đang khóa"
+  right: "Bị chặn, hoặc chỉ số giảm đúng và ô trang bị trống"
+  why: "Bán đồ đang mặc mà chỉ số vẫn còn"
+  severity: P2

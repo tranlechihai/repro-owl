@@ -1,0 +1,45 @@
+id: puzzle
+title: "Giải đố, xếp hình, ghép 3"
+signs: "match-3, block, sort, merge, unjam, jigsaw, word or number puzzles; levels with a board and limited moves, slots or time"
+sight: "Pieces, tiles and numbers may float on a plain board. Wrong is: a piece outside its cell, two pieces in one cell, a gap in the board, a piece without a picture."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: puzzle.no-move
+  title: "Hết nước đi"
+  goal: "Chơi tới khi trên bàn không còn nước đi nào hợp lệ"
+  right: "Game tự trộn lại hoặc báo thua, không để người chơi đứng nhìn"
+  why: "Bàn chết mà game không nhận ra thì người chơi kẹt vĩnh viễn"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: puzzle.last-move
+  title: "Thắng bằng nước cuối cùng"
+  goal: "Dùng lượt đi, ô chờ hoặc giây cuối cùng để hoàn thành mục tiêu"
+  right: "Tính là thắng, không hiện bảng thua hoặc cả hai bảng"
+  why: "Thắng và thua xét cùng lúc hay bị tính sai"
+  severity: P1
+- id: puzzle.full-slots
+  title: "Làm đầy chỗ chứa"
+  goal: "Cố ý lấp đầy khay, ô chờ hoặc bàn chơi tới mức tối đa"
+  right: "Báo thua đúng lúc đầy, không nhận thêm món nào quá mức, không đơ"
+  why: "Tràn chỗ chứa là ranh giới dễ lệch một đơn vị"
+  severity: P1
+- id: puzzle.press-while-moving
+  title: "Bấm khi quân đang chạy"
+  goal: "Bấm liên tiếp vào các quân khác nhau khi quân trước còn đang di chuyển hoặc đang nổ"
+  right: "Mỗi quân chỉ đi một lần, không quân nào biến mất hay nằm chồng lên nhau"
+  why: "Bấm chen vào lúc chuyển động làm lệch bàn chơi với dữ liệu"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: puzzle.booster-out
+  title: "Dùng vật phẩm trợ giúp khi hết"
+  goal: "Dùng một vật phẩm trợ giúp cho tới hết rồi bấm thêm lần nữa"
+  right: "Số lượng giảm đúng một mỗi lần, hết thì không dùng được và số không âm"
+  why: "Vật phẩm trừ sai là mất tiền thật của người chơi"
+  severity: P1
+  source: "https://qawerk.com/blog/mobile-game-testing-detailed-qa-checklist/"
+- id: puzzle.replay-old
+  title: "Chơi lại màn đã qua"
+  goal: "Mở lại một màn đã thắng rồi thua màn đó"
+  right: "Tiến trình, số sao và màn cao nhất vẫn giữ nguyên"
+  why: "Chơi lại màn cũ hay ghi đè lên kết quả tốt"
+  severity: P1

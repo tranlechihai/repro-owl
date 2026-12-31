@@ -1,0 +1,7 @@
+skill_id: ui.interrupt
+version: 1
+title: Ngắt giữa chừng
+status: ready
+needs: [observe, input, reset]
+does: Đóng giao diện khi đang làm dở rồi mở lại.
+verifies: Tiến độ và quyền điều khiển trở về đúng.

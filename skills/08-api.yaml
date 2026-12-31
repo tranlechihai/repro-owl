@@ -1,0 +1,8 @@
+skill_id: network.api
+version: 1
+title: API
+status: planned
+needs: [observe, input]
+does: Giả lập chậm, ngắt và gửi lại trên máy chủ thử.
+verifies: Giao diện và dữ liệu khớp sau khi nối lại.
+missing: Chưa có game mẫu nào có dịch vụ mạng thật để thử.

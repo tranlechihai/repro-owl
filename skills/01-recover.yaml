@@ -1,0 +1,7 @@
+skill_id: function.recover
+version: 1
+title: Làm sai rồi sửa
+status: ready
+needs: [observe, input, reset]
+does: Đi đường chuẩn, cố ý làm sai, sửa lại, rồi so kết quả cuối với đường chuẩn.
+verifies: Kết quả cuối giống ca đối chứng ở mọi fact đã chọn.

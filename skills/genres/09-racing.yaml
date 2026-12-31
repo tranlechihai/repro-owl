@@ -1,0 +1,39 @@
+id: racing
+title: "Đua xe"
+signs: "racing, driving, laps, time trials, vehicles"
+sight: "Arrows, ghosts and pickups may float over the road, and cars may jump. Wrong is: a wheel in the road or above it on a straight, a hole or edge in the track, a tree or fence on the road, a car through a barrier."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: racing.backwards
+  title: "Chạy ngược chiều qua vạch đích"
+  goal: "Quay xe, chạy ngược qua vạch xuất phát rồi chạy xuôi lại"
+  right: "Không được tính thêm vòng"
+  why: "Tính vòng bằng một vạch duy nhất thì chạy lùi là thắng"
+  severity: P1
+  source: "https://sites.google.com/view/eliasvanbuurengame/agracerdesign"
+- id: racing.shortcut
+  title: "Cắt đường"
+  goal: "Cố đi tắt qua cỏ, lề hoặc khe giữa đường đua"
+  right: "Vòng không được tính hoặc bị phạt, xe không lọt khỏi màn"
+  why: "Bỏ điểm kiểm tra vẫn được tính vòng"
+  severity: P2
+  source: "https://sites.google.com/view/eliasvanbuurengame/agracerdesign"
+- id: racing.flip
+  title: "Lật xe hoặc kẹt"
+  goal: "Đâm vào tường, góc hoặc lật xe rồi chờ"
+  right: "Có cách trở lại đường đua"
+  why: "Kẹt không có nút đặt lại thì phải bỏ cuộc đua"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: racing.finish-input
+  title: "Bấm lung tung khi về đích"
+  goal: "Về đích rồi tiếp tục giữ ga, tạm dừng, đổi camera"
+  right: "Thứ hạng và thời gian không đổi sau khi về đích, phần thưởng một lần"
+  why: "Kết quả còn thay đổi sau vạch đích"
+  severity: P1
+- id: racing.retry-count
+  title: "Đua lại nhiều lần"
+  goal: "Đua lại ba lần liền từ bảng kết quả hoặc tạm dừng"
+  right: "Đếm ngược, vị trí, vòng và thời gian luôn bắt đầu lại từ đầu"
+  why: "Trạng thái cũ còn sót sau khi đua lại"
+  severity: P1

@@ -1,0 +1,7 @@
+skill_id: model.scan
+version: 1
+title: Soi model 3D
+status: ready
+needs: [editor]
+does: Mở từng prefab và model trong Unity Editor, đo lưới, vật liệu, texture, collider và chụp bốn mặt.
+verifies: Không mất script, tham chiếu, vật liệu hay lưới, và không nặng quá mức. Ảnh thì AI xem thêm nếu model AI biết nhìn.

@@ -1,0 +1,76 @@
+id: common
+title: "Mọi game"
+signs: ""
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: common.new-player
+  title: "Người mới chơi từ đầu"
+  goal: "Chơi như người mới mở game lần đầu: làm theo hướng dẫn cho tới khi được tự chơi"
+  right: "Luôn có việc làm được tiếp theo, bảng hướng dẫn không che mất nút cần bấm và tắt đi được"
+  why: "Hướng dẫn che nút là lỗi nặng hay gặp ở game đã phát hành, người mới bỏ game ngay"
+  severity: P0
+  source: "https://bugcrawl.qawerk.com/weekly-bug-crawl/bugs-found-in-alien-creeps-tower-defense-for-ios/"
+- id: common.lose-retry
+  title: "Thua rồi chơi lại"
+  goal: "Cố ý thua, rồi bấm chơi lại"
+  right: "Màn mới bắt đầu sạch: điểm, thời gian, lượt đi, vật thể về mức ban đầu, không còn bảng thua đè lên"
+  why: "Trạng thái cũ còn sót là lỗi hay gặp nhất khi chơi lại"
+  severity: P1
+- id: common.win-next
+  title: "Thắng rồi đi tiếp"
+  goal: "Thắng một màn hoặc hoàn thành một lượt rồi sang phần kế tiếp"
+  right: "Phần thưởng vào ví đúng một lần, màn kế tiếp mở ra và chơi được"
+  why: "Người chơi mất công thắng mà không được gì, hoặc được hai lần"
+  severity: P0
+  source: "https://qawerk.com/blog/mobile-game-testing-detailed-qa-checklist/"
+- id: common.reopen
+  title: "Tắt hẳn game rồi mở lại"
+  goal: "Chơi tới khi có tiến trình: có thêm tiền, điểm hoặc qua một màn, rồi dừng ở màn hình có hiện tiền hoặc cấp"
+  right: "Tiền và tiến trình sau khi mở lại còn nguyên như lúc tắt"
+  why: "Mất tiến trình là thứ người chơi khó tha thứ nhất"
+  severity: P0
+  drill: relaunch
+  source: "https://qawerk.com/blog/game-functionality-testing/"
+- id: common.phone-call
+  title: "Đang chơi thì có cuộc gọi"
+  goal: "Vào chơi thật, đang dở tay giữa màn"
+  right: "Quay lại thì game đang tạm dừng hoặc tiếp tục đúng chỗ cũ, không mất mạng, mất tiền hay tự thua"
+  why: "Điện thoại luôn bị ngắt giữa chừng: cuộc gọi, thông báo, khóa máy"
+  severity: P1
+  drill: interrupt
+  source: "https://developer.android.com/docs/quality-guidelines/2021/02"
+- id: common.claim-twice
+  title: "Bấm nhận thưởng hai lần thật nhanh"
+  goal: "Tới chỗ có nút nhận thưởng, nhận quà hoặc thu tiền đang bấm được"
+  right: "Chỉ được thưởng một lần dù bấm nhanh cỡ nào"
+  why: "Bấm đôi được thưởng đôi thì kinh tế game hỏng"
+  severity: P1
+  drill: double
+  source: "https://arxiv.org/abs/2311.16645"
+- id: common.buy-broke
+  title: "Mua khi không đủ tiền"
+  goal: "Mở cửa hàng hoặc chỗ nâng cấp, bấm mua thứ đắt hơn số tiền đang có"
+  right: "Không mua được, tiền không đổi và không âm, có lời báo rõ"
+  why: "Mua chịu làm tiền âm hoặc cho không vật phẩm"
+  severity: P1
+  source: "https://qawerk.com/blog/mobile-game-testing-detailed-qa-checklist/"
+- id: common.pause-all
+  title: "Tạm dừng rồi làm đủ thứ"
+  goal: "Đang chơi thì mở tạm dừng, vào cài đặt, đổi âm thanh, quay ra và chơi tiếp"
+  right: "Trong lúc dừng không có gì chạy, thời gian không trôi, quay ra thì chơi tiếp được bình thường"
+  why: "Dừng không trọn vẹn làm người chơi thua oan"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: common.quit-middle
+  title: "Bỏ ngang giữa màn"
+  goal: "Đang chơi thì thoát ra màn hình chính, rồi vào chơi lại"
+  right: "Vào lại được, không bị trừ oan, không kẹt ở trạng thái của màn cũ"
+  why: "Thoát ngang là đường ít được thử khi làm game"
+  severity: P1
+- id: common.every-window
+  title: "Mở và đóng mọi cửa sổ"
+  goal: "Mở lần lượt từng cửa sổ, mục cài đặt, cửa hàng, nhiệm vụ và đóng lại bằng nút đóng"
+  right: "Cửa sổ nào cũng đóng được, không cửa sổ nào nằm đè lên cái khác hoặc trống trơn"
+  why: "Cửa sổ chồng nhau, mục trống gặp nhiều trong game đã phát hành"
+  severity: P2
+  source: "https://bugcrawl.qawerk.com/weekly-bug-crawl/bugs-found-in-dreamland-story-match3-for-ios/"

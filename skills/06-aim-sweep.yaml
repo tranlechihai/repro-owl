@@ -1,0 +1,8 @@
+skill_id: world.aim_sweep
+version: 1
+title: Quét góc và khoảng cách 3D
+status: planned
+needs: [observe, input]
+does: Thử một vật từ nhiều góc, khoảng cách và mép vùng bấm.
+verifies: Vật nhìn thấy được thì bấm được.
+missing: Cần luật về khoảng cách và góc hợp lệ từ người thiết kế.

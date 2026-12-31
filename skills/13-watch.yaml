@@ -1,0 +1,7 @@
+skill_id: watch
+version: 1
+title: Bạn chơi, ReproOwl quan sát
+status: ready
+needs: [observe, input]
+does: Bạn tự chơi trong game, ReproOwl đo giao diện, tốc độ, Console và các con số, đồng thời ghi lại từng thao tác. Không cần AI.
+verifies: Mỗi lỗi tìm được có sẵn đường đi tới, để test lại sau khi sửa.

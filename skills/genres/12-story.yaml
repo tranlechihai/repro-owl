@@ -1,0 +1,35 @@
+id: story
+title: "Truyện tương tác"
+signs: "visual novel, dating sim, interactive fiction, branching dialogue"
+sight: "Pictures of characters may stand in front of the scene, cut at the waist. Wrong is: two of one character, a face missing, a character behind the background, a picture that does not reach the edge."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: story.branch
+  title: "Chọn nhánh khác"
+  goal: "Chọn một câu trả lời, xem kết quả, rồi chơi lại chọn câu khác"
+  right: "Truyện đổi theo lựa chọn, không nhắc chuyện chưa xảy ra"
+  why: "Cờ của nhánh cũ còn sót"
+  severity: P1
+  source: "https://www.jenova.ai/en/resources/visual-novel-playtest-checklist"
+- id: story.save-talk
+  title: "Lưu giữa hội thoại"
+  goal: "Tới giữa một đoạn hội thoại"
+  right: "Mở lại đúng câu hoặc đúng điểm lưu, đúng hình nền và nhân vật"
+  why: "Hình và nhạc không khớp với câu thoại"
+  severity: P1
+  drill: relaunch
+  source: "https://qawerk.com/blog/game-functionality-testing/"
+- id: story.skip-fast
+  title: "Bấm qua thật nhanh"
+  goal: "Bấm qua nhiều câu liên tiếp và dùng nút tua nếu có"
+  right: "Dừng lại ở chỗ phải chọn, không bỏ qua lựa chọn"
+  why: "Tua nhanh chọn hộ người chơi"
+  severity: P1
+  source: "https://www.jenova.ai/en/resources/visual-novel-playtest-checklist"
+- id: story.long-text
+  title: "Câu dài nhất"
+  goal: "Đọc nhiều đoạn, để ý những câu dài và tên riêng"
+  right: "Chữ nằm trọn trong khung, không có chữ kiểu {name} hay mã dịch"
+  why: "Chữ tràn khung khi dịch sang tiếng khác"
+  severity: P2
+  source: "https://qawerk.com/blog/mobile-game-testing-detailed-qa-checklist/"

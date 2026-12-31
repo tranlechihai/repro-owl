@@ -1,0 +1,46 @@
+id: platformer
+title: "Đi cảnh, hành động"
+signs: "platformer, runner, action, beat em up, metroidvania; jumping, dodging, checkpoints"
+sight: "Platforms, coins and blocks hang in the air on purpose. Wrong is: a character standing beside or inside a platform, a gap between tiles that should join, a thing stuck in a wall."  # thế nào là đúng và sai khi nhìn game loại này
+# source: nơi có ghi nhận loại lỗi hoặc cách thử này. Để trống là kinh nghiệm chung của người test, chưa có nguồn dẫn.
+cards:
+- id: platformer.checkpoint
+  title: "Chết sau điểm lưu"
+  goal: "Đi qua một điểm lưu rồi để nhân vật chết"
+  right: "Sống lại ở điểm lưu gần nhất, điều khiển được ngay, không chết lặp lại"
+  why: "Sống lại vào chỗ chết làm người chơi kẹt"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: platformer.edge
+  title: "Đi sát mép và góc"
+  goal: "Đi, nhảy và đẩy vào các góc tường, mép sàn, khe hẹp"
+  right: "Không xuyên tường, không rơi khỏi màn, không mắc kẹt"
+  why: "Va chạm hụt ở góc là lỗi có mặt trong mọi bảng phân loại lỗi game"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: platformer.fall-out
+  title: "Rơi khỏi màn chơi"
+  goal: "Nhảy xuống vực hoặc ra ngoài ranh giới"
+  right: "Mất mạng hoặc được đưa về, không rơi mãi mãi"
+  why: "Rơi mãi không chết thì phải tắt game"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: platformer.collect-again
+  title: "Nhặt lại sau khi chết"
+  goal: "Nhặt tiền hoặc vật phẩm, chết, rồi quay lại chỗ đó"
+  right: "Không nhặt được lần hai nếu số tiền cũ được giữ"
+  why: "Chết rồi nhặt lại để cày vô hạn"
+  severity: P2
+- id: platformer.dead-input
+  title: "Bấm khi đang chết hoặc chuyển cảnh"
+  goal: "Bấm nhảy, đánh, tạm dừng liên tục đúng lúc chết hoặc qua màn"
+  right: "Không có gì lạ xảy ra, màn kế tiếp vào bình thường"
+  why: "Bấm lúc chuyển cảnh hay làm nhân vật sống dở chết dở"
+  severity: P1
+  source: "https://arxiv.org/abs/2311.16645"
+- id: platformer.two-hits
+  title: "Trúng hai đòn cùng lúc"
+  goal: "Để nhân vật trúng nhiều đòn hoặc chạm nhiều bẫy cùng lúc"
+  right: "Mất máu đúng luật, không trừ nhiều mạng trong một lần chết"
+  why: "Mất hai mạng vì một lần chết"
+  severity: P1
