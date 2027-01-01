@@ -14,7 +14,7 @@ from reproowl.brain import library, touchmind
 from reproowl.brain.mind import Mind as Mind_
 from reproowl.core.profile import BadProfile
 from reproowl.play import film, sight, touch
-from reproowl.targets import bundle, device
+from reproowl.targets import bundle, device, emulator
 
 
 def metadata(texts, names):
@@ -619,6 +619,8 @@ if a[0] == "exec-out":
 if a[0] == "logcat" and "-c" not in a:
     print("E/Unity   ( 9): NullReferenceException: Object reference not set", flush=True); print("E/AndroidRuntime( 9): FATAL EXCEPTION: main", flush=True); time.sleep(30)
 if "pidof" in a and not (here / "dead").exists(): print("4711")
+if "sys.boot_completed" in line and (here / "on").exists(): print("1")
+if a[:2] == ["emu", "kill"]: (here / "on").unlink()
 if "meminfo" in line: print("TOTAL PSS:   512000   TOTAL RSS: 700000")
 """
 
@@ -637,6 +639,7 @@ def cable(tmp_path, monkeypatch):
     adb.chmod(0o755)
     (tmp_path / "devices").write_text("R58M\tdevice usb:1 model:SM_A515F device:a51\n")
     monkeypatch.setattr(bundle, "_tool", lambda name: str(adb))
+    monkeypatch.setattr(emulator, "sdk", lambda: tmp_path / "sdk")
     (tmp_path / "out").mkdir()
     phone = device.Android({"id": "com.t.game", "platform": "android", "activity": "com.t.Main"}, tmp_path / "out")
     return phone, tmp_path, lambda: [" ".join(json.loads(l)) for l in (tmp_path / "said").read_text().splitlines()]
@@ -686,6 +689,49 @@ async def test_an_android_phone_that_cannot_be_used_says_why(cable):
     assert "Cắm máy" in device.ready("android")
 
 
+EMULATOR = """#!/bin/sh
+echo "$@" >> "{here}/booted"
+sleep 0.3; touch "{here}/on"
+while [ -e "{here}/on" ]; do sleep 0.05; done
+"""
+
+
+async def test_our_own_android_is_opened_kept_for_a_while_and_turned_off(cable, monkeypatch, tmp_path):
+    phone, folder, said = cable
+    (folder / "devices").write_text("")
+    program, image = folder / "sdk/emulator/emulator", folder / "sdk" / emulator.IMAGE.replace(";", "/")
+    program.parent.mkdir(parents=True)
+    image.mkdir(parents=True)
+    (image / "system.img").touch()
+    program.write_text(EMULATOR.format(here=folder))
+    program.chmod(0o755)
+    monkeypatch.setenv("REPROOWL_HOME", str(folder / "home"))
+    monkeypatch.setattr(emulator, "REST", 0.3)
+    assert device.ready("android") == ""
+    await phone.open()
+    assert phone.simulated and phone.serial == emulator.SERIAL and "-no-window" in (folder / "booted").read_text()
+    await phone.install(Path("/x/game.apk"))
+    assert [l.split()[2] for l in said()[-2:]] == ["uninstall", "install"]  # a new player each time
+    await phone.close()
+    await phone.open()  # still on: not opened a second time
+    await asyncio.sleep(0.5)
+    assert len((folder / "booted").read_text().splitlines()) == 1 and (folder / "on").exists()
+    await phone.close()
+    for _ in range(100):
+        if not emulator.open_now:
+            break
+        await asyncio.sleep(0.05)
+    await asyncio.sleep(0.2)
+    assert not (folder / "on").exists() and not emulator.open_now
+
+
+async def test_a_real_android_comes_before_our_own(cable, monkeypatch):
+    phone, folder, _ = cable
+    monkeypatch.setattr(emulator, "installed", lambda: True)
+    await phone.open()
+    assert phone.serial == "R58M" and not phone.simulated
+
+
 async def test_a_known_fault_in_other_words_is_not_listed_twice(tmp_path):
     from reproowl.core import findings
     from reproowl.core.store import Store
@@ -726,6 +772,84 @@ def test_a_starting_game_is_empty_in_spite_of_the_phones_own_marks(tmp_path):
     d.rectangle((60, 560, 530, 650), fill="orange")
     im.save(tmp_path / "b.jpg")
     assert not sight.empty(tmp_path / "b.jpg")
+
+
+def test_what_the_game_is_learned_from_shows_no_opening_picture(tmp_path):
+    """The phone fades from its own picture into the game: the AI once took the game for another one because of that."""
+    game = Image.new("RGB", (360, 780), (120, 200, 240))
+    ImageDraw.Draw(game).rectangle((60, 500, 300, 560), fill="orange")
+    icon = Image.new("RGB", game.size, (30, 30, 30))
+    drawn = [Image.blend(icon, game, k) for k in (0.4, 0.8, 1, 1, 1)]
+
+    async def shot(name=""):
+        to = tmp_path / f"{5 - len(drawn)}.png"
+        drawn.pop(0).save(to)
+        play.taken = to
+        return to
+
+    async def go():
+        await play._settled(await shot())
+
+    play = touch.TouchPlay.__new__(touch.TouchPlay)
+    play._shot = shot
+    asyncio.run(go())
+    assert play.taken.name == "3.png"  # the second one that shows the game alone
+
+
+def test_a_screen_that_waits_behind_a_box_is_dark_on_purpose(tmp_path):
+    page = Image.new("RGB", (400, 800), (50, 130, 170))
+    d = ImageDraw.Draw(page)
+    d.text((100, 80), "MANGO FARM", fill="white", font_size=30)
+    page.save(tmp_path / "page.png")
+    behind = Image.blend(page, Image.new("RGB", page.size), 0.6)
+    ImageDraw.Draw(behind).rectangle((40, 300, 360, 500), fill=(40, 60, 90))
+    ImageDraw.Draw(behind).text((100, 380), "SOUND", fill=(60, 80, 110), font_size=30)
+    behind.save(tmp_path / "behind.png")
+    title, faint = [0.2, 0.08, 0.8, 0.16], [0.2, 0.46, 0.6, 0.54]
+    assert sight.dimmed(tmp_path / "behind.png", title, [tmp_path / "page.png"])
+    assert not sight.dimmed(tmp_path / "behind.png", faint, [tmp_path / "page.png"])  # faint in the box itself
+    assert not sight.dimmed(tmp_path / "page.png", title, [tmp_path / "page.png"])
+
+
+def test_on_a_wide_screen_the_place_of_a_press_is_asked_for_by_itself(tmp_path, monkeypatch):
+    play, asked = touch.TouchPlay.__new__(touch.TouchPlay), []
+    play.mind, play.folder, play.phone = None, tmp_path, type("P", (), {"wide": True})()
+    play._last_shot = lambda: "now.jpg"
+
+    async def find(mind, what, picture):
+        asked.append(what)
+        return {"BACK": [0.1, 0.91], "PLAY": [0.9, 0.2]}.get(what)
+
+    monkeypatch.setattr(touch.ask, "find", find)
+    press = lambda *a: asyncio.run(play._exactly(*a))
+    assert press("BACK", [0.1, 0.83]) == [0.1, 0.91]
+    assert press("PLAY", [0.28, 0.64]) == [0.28, 0.64]  # another button of that name
+    assert press("the sky", [0.5, 0.5]) == [0.5, 0.5]
+    play.phone.wide = False
+    assert press("BACK", [0.1, 0.83]) == [0.1, 0.83] and len(asked) == 3
+
+
+def test_what_unity_writes_on_every_start_is_no_fault():
+    probe = (
+        'Didn\'t find class "com.google.android.play.core.assetpacks.AssetPackManager" on path: DexPathList[[zip file'
+    )
+    assert not touch.TROUBLE.match(f"E/Unity   ( 2728): java.lang.ClassNotFoundException: {probe}")
+    assert touch.TROUBLE.match('E/Unity   ( 2728): java.lang.ClassNotFoundException: Didn\'t find class "com.my.Shop"')
+    assert touch.TROUBLE.match("E/Unity   ( 2728): NullReferenceException: Object reference not set")
+
+
+def test_the_calls_of_a_native_crash_are_kept_and_the_emulators_own_is_told_apart(tmp_path):
+    registers = [f"F/DEBUG   (7):     x{k}  0000007992538084" for k in range(20)]
+    calls = [
+        "F/DEBUG   (7):       #00 pc 0001350a0  /vendor/lib64/hw/vulkan.ranchu.so (vk_common_SetDebugUtilsObjectNameEXT+28)",
+        "F/DEBUG   (7):       #01 pc 0011d3704  /data/app/x/lib/arm64/libunity.so (Thread::RunThreadWrapper+4)",
+    ]
+    (tmp_path / "game.log").write_text("\n".join(["F/libc (7): Fatal signal 11 (SIGSEGV)", *registers, *calls]))
+    phone = device.Android.__new__(device.Android)
+    phone.folder = tmp_path
+    said = phone.crash(0)
+    assert said.splitlines()[1:] == calls and touch.GLITCH.search(said)
+    assert not touch.GLITCH.search("\n".join(calls[1:]))
 
 
 def test_a_small_answer_beside_a_number_that_ticks_by_itself(tmp_path):

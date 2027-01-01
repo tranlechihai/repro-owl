@@ -4,6 +4,7 @@
 # Generated
 /ReproOwl.app/
 /examples/**/*.app/
+/examples/**/*.apk
 .venv/
 node_modules/
 dist/

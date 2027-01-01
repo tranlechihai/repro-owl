@@ -73,6 +73,29 @@ def faults(picture: str | Path) -> list[dict]:
     ]
 
 
+def dimmed(picture: str | Path, box: list[float], earlier: list[str | Path]) -> bool:
+    """The same drawing stood here before, only brighter: a screen that waits behind an open box, darkened on purpose."""
+
+    def spot(file):
+        with Image.open(file) as im:
+            size = im.size
+            cut = im.convert("L").crop([round(v * size[k % 2]) for k, v in enumerate(box)])
+        dots = cut.resize((48, 24), Image.BOX).tobytes()
+        middle = sum(dots) / len(dots)
+        return size, middle, [d - middle for d in dots]
+
+    size, light, now = spot(picture)
+    power = sum(d * d for d in now)
+    for file in earlier:
+        was_size, was_light, was = spot(file)
+        strength = sum(d * d for d in was)
+        if was_size != size or not power or not strength or light > 0.8 * was_light:
+            continue
+        if sum(a * b for a, b in zip(now, was)) / (power * strength) ** 0.5 > 0.9:
+            return True
+    return False
+
+
 def contrast(picture: str | Path, box: list[float]) -> float:
     """The ratio between the light and the dark in one spot, counted as WCAG counts it: 1 is nothing to see, 21 is black on white."""
     with Image.open(picture) as im:

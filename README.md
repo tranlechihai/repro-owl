@@ -14,8 +14,8 @@
 </p>
 
 ReproOwl plays a game by looking at the screen and touching it, reports what is broken, and works out the steps to
-make each problem happen again. It can test a finished iOS build in a simulator or a project that is open in the
-Unity Editor. No test scripts are needed.
+make each problem happen again. It can test a finished iOS or Android build on a simulated phone, or a project that
+is open in the Unity Editor. No test scripts are needed.
 
 <p align="center">
   <img src="docs/images/problems.png" alt="The problem list of a Unity game. A button is marked as too small for a finger, with its measured size and the steps to get there.">
@@ -40,6 +40,7 @@ Unity Editor. No test scripts are needed.
 - [uv](https://docs.astral.sh/uv/) and Node.js 22 or later
 - A vision model behind an OpenAI-compatible API, such as vLLM, SGLang, LM Studio or Ollama
 - Xcode with an iOS simulator, to test iOS builds
+- The Android module of a Unity Editor or an Android SDK, to test Android builds
 - Unity 6 with the Input System package, to test in the Editor
 
 ## Installation
@@ -66,8 +67,9 @@ Connect your model once. The key is asked for and is not shown:
 ./owl ai http://192.168.1.20:8000
 ```
 
-**Test a build.** Add an `.ipa`, `.xcarchive` or `.app` on the Game page, then start a test. The build has to be a
-Development or Ad Hoc build, because App Store builds are encrypted.
+**Test a build.** Add an `.apk`, `.ipa`, `.xcarchive` or `.app` on the Game page, then start a test. An iOS build has to
+be a Development or Ad Hoc build, because App Store builds are encrypted. For Android without a phone, install the
+emulator once with `./owl android`.
 
 **Test in the Unity Editor.** Add the package to your project, then start a test from the app or from the ReproOwl
 window in Unity:
@@ -105,12 +107,13 @@ skills/         What to test for each genre, and background knowledge for the AI
 
 ReproOwl is in early development.
 
-| Target | State |
-| --- | --- |
-| iOS builds in the simulator | Working |
-| Unity Editor | Working |
-| Android builds | Implemented, not yet tested on a device |
-| Physical iPhone | Not supported |
+| Target                         | State                                   |
+| ------------------------------ | --------------------------------------- |
+| iOS builds in the simulator    | Working                                 |
+| Unity Editor                   | Working                                 |
+| Android builds in the emulator | Working                                 |
+| Physical Android phone         | Implemented, not yet tested on a device |
+| Physical iPhone                | Not supported                           |
 
 The AI misses some problems and sometimes reports things that are intended. Treat suspected problems as notes to
 review.

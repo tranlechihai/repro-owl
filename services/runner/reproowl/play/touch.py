@@ -26,12 +26,17 @@ COMMAND = "phone"
 TURNS = 34  # moves given to one mission
 REEL = 25  # seconds of film looked through at a time
 VIEWS = 8  # views of a 3D world held against real life in one test
+STILL = 0.1  # of the picture may move in a game that has finished opening
+GLITCH = re.compile(
+    r"#00 .*(vulkan\.ranchu|gfxstream|_emulation\.so|_enc\.so)"
+)  # died inside the emulator's own driver
 ROUNDS = 6  # tries at a game of reflex in one mission; the shop and the settings want their turn too
 DEAD = 3  # presses without any answer before a button is suspected
 FINGER = 44  # points
 CONTRAST = 3.0  # between letters and what is behind them, for large text
+# Unity itself looks for asset packs on every start and writes an error when a game has none.
 TROUBLE = re.compile(
-    r"^(?:E/Unity\s*\(\s*\d+\):\s*)?(?!.*(?:Shader warmup|libc\+\+))((?:[A-Za-z_.]+)?(?:Exception|AssertionException)\b:? ?.*)$"
+    r"^(?:E/Unity\s*\(\s*\d+\):\s*)?(?!.*(?:Shader warmup|libc\+\+|ClassNotFoundException.*assetpacks\.AssetPackManager))((?:[A-Za-z_.]+)?(?:Exception|AssertionException)\b:? ?.*)$"
 )
 LIFE = 40  # moves since the install that are walked again to see whether something is lost
 SHAPES = {"small": "điện thoại nhỏ", "ipad": "iPad", "tall": "điện thoại dài", "tablet": "máy tính bảng"}
@@ -237,11 +242,22 @@ class TouchPlay:
             await self._alive()
             await asyncio.sleep(0.4)
         await asyncio.sleep(1.5)
+        await self._settled(shot)
         await self.phone.look_how_held()
         if self.opened is None:
             self.opened = first
         if first is None:
             raise DeviceGone("Mở game 45 giây mà màn hình vẫn trống")
+
+    async def _settled(self, last: Path, most=6.0):
+        """The phone fades from its own opening picture into the game. What the AI learns the game from must show the game alone."""
+        until = time.monotonic() + most
+        while time.monotonic() < until:
+            shot = await self._shot()
+            if await asyncio.to_thread(film.changed, last, shot) < STILL:
+                return
+            last = shot
+            await asyncio.sleep(0.3)
 
     async def _end(self):
         for job in list(self.jobs):
@@ -272,7 +288,7 @@ class TouchPlay:
             "phone": {
                 "name": self.phone.name if self.phone else "",
                 "platform": self.about["platform"],
-                "simulated": self.about["platform"] == "ios",
+                "simulated": self.phone.simulated if self.phone else True,
                 "opened": round(self.opened, 1) if self.opened else None,
                 "memory": [memory[0], max(memory), memory[-1]] if memory else None,
                 "frames": self.frames_seen,
@@ -313,6 +329,9 @@ class TouchPlay:
         )  # one button, one crash, with or without a report
         if pressed and pressed not in self.deadly:
             self.deadly.append(pressed)
+        if self.phone.simulated and GLITCH.search(said):
+            self.mishaps.append("Máy ảo tự hỏng phần vẽ hình nên game tắt theo, không phải lỗi của game")
+            raise Crashed
         own = [
             l for l in said.splitlines() if l.endswith(OWN)
         ]  # the lines of the game's own code say where it died; the system's are the same for every death
@@ -363,7 +382,9 @@ class TouchPlay:
             m = TROUBLE.match(line.strip())
             if not m:
                 continue
-            message = m[1].strip()[:240]
+            message = re.sub(r"/data/app/\S+?/(?=[^/\s]+(?:$|[\s\"\]]))", "", m[1].strip())[
+                :240
+            ]  # named anew with each install
             key = re.sub(r"\d+", "#", message)
             if key in self.errors:
                 continue
@@ -462,7 +483,7 @@ class TouchPlay:
                     shot=cuts.name if cuts.exists() else names[1].name,
                 )
                 self._found(f)
-            if self.about["platform"] == "android":  # a simulated phone's speed says nothing about a real one
+            if not self.phone.simulated:  # a simulated phone's speed says nothing about a real one
                 for at, gap in film.stalls(cells, 250)[:3]:
                     self._found(
                         findings.finding(
@@ -831,6 +852,11 @@ class TouchPlay:
     def _deep(self) -> bool:
         return bool((self.mind.known(self.profile.id) or {}).get("three_d"))
 
+    def _earlier(self, shot: Path) -> list[Path]:
+        """The other screens met so far, for telling what only waits behind a box."""
+        files = {self.folder / s["shot"] for s in self.swept if s.get("shot")} - {shot}
+        return [f for f in files if f.exists()]
+
     def _faces(self) -> list[str]:
         """The screens met so far, a few of them, for whoever plans what to do next."""
         return list(
@@ -883,6 +909,8 @@ class TouchPlay:
             await self._roll()
         if a["act"] == "look":
             return await self._look(*at)
+        if a["act"] in ("tap", "hold", "beat", "pulse"):
+            at = await self._exactly(what, at)
         step = {
             "tap": {"tap": {"ui": what, "at": at}},
             "hold": {"hold": {"ui": what, "at": at, "seconds": seconds or 1}},
@@ -909,6 +937,17 @@ class TouchPlay:
         await asyncio.sleep(0.7)
         await self._alert()
         return strip
+
+    async def _exactly(self, what, at) -> list[float]:
+        """On a wide screen the AI names the right button and points above it, the more it has to think of. Asked for that one thing alone it hits the middle."""
+        if not what or not self.phone.wide:
+            return at
+        try:
+            seen = await ask.find(self.mind, what, str(self.folder / self._last_shot()))
+        except (TimeoutError, ValueError, RuntimeError):
+            return at
+        near = seen and abs(seen[0] - at[0]) < 0.12 and abs(seen[1] - at[1]) < 0.18
+        return seen if near else at  # far off is another thing of the same name
 
     async def _look(self, x, y):
         """Turns the view so that a point comes to the middle. How far a finger's way turns it is found out with a small one first, and corrected each time it can be seen."""
@@ -1060,6 +1099,10 @@ class TouchPlay:
                     if (ratio := await asyncio.to_thread(sight.contrast, shot, q["box"])) >= CONTRAST:
                         continue  # a matter of numbers, and the numbers are fine
                     q["measured"] = round(ratio, 1)
+                if q["kind"] in ("unreadable", "covered") and await asyncio.to_thread(
+                    sight.dimmed, shot, q["box"], self._earlier(shot)
+                ):
+                    continue
                 said = await ask.sure(self.mind, self.profile, sight.close_up(shot, q["box"]), q, name)
                 if said and (
                     later := await self._moved_on(shot, q["box"])
@@ -1427,6 +1470,11 @@ class TouchPlay:
         else:
             await self.phone.shape(shape)
             await self._start()
+            try:
+                await self._alive()
+            except Crashed:  # often only the emulator's own drawing: once more, and what falls twice is left out
+                await self._start()
+                await self._alive()
         label = self.phone.name if self.about["platform"] == "ios" else SHAPES[shape]
         shot, names = await self._shot(shape), list(self.screens)
         self._meet(names[0] if names else "đầu tiên", shot, label)

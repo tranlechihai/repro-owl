@@ -209,6 +209,16 @@ def setup_do(a):
     print(f"plugin Unity: {'đã gắn' if s['plugin'] else 'chưa'}, Claude Code: {'đã nối' if s['claude'] else 'chưa'}")
 
 
+def android_do(_):
+    from reproowl.targets import emulator
+
+    try:
+        emulator.installed() or emulator.install()
+    except profiles.BadProfile as e:
+        sys.exit(str(e))
+    print("Máy Android giả lập đã sẵn sàng. App tự mở và tắt nó khi test.")
+
+
 def test(a):
     got = call(
         "POST",
@@ -305,6 +315,9 @@ def main():
     n.add_argument("--claude", action="store_true", help="nối luôn Claude Code")
     n.add_argument("--remove", action="store_true", help="gỡ plugin")
     n.set_defaults(do=setup_do)
+    sub.add_parser("android", help="cài một máy Android giả lập: tải 2 GB, chiếm khoảng 7 GB").set_defaults(
+        do=android_do
+    )
     n = sub.add_parser("test")
     n.add_argument("project", nargs="?")
     n.add_argument("--wish")

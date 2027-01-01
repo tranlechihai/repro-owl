@@ -32,6 +32,24 @@ test, and leaves yours alone. A newer build of the same game joins that game aut
 
 A simulator says nothing about the speed or heat of a real phone, so those are not reported.
 
+## Test an Android build
+
+Without a phone, install the emulator once. It needs the Android module of a Unity Editor or an Android SDK on the Mac,
+and asks you to accept Google's SDK licence:
+
+```sh
+./owl android
+```
+
+It loads 2 GB and takes about 7 GB inside `workspace/tools`. ReproOwl starts this phone for a test without a window and
+turns it off afterwards. It does not touch the emulators of Android Studio.
+
+With a phone, turn on USB debugging in its developer options, connect the cable and accept the question on its screen.
+A connected phone is used before the emulator.
+
+Then add an `.apk` on **Thêm game** and start a test. An `.aab` cannot be installed on a phone directly, so build an
+`.apk` for testing. On Apple silicon the emulator runs ARM64 builds only.
+
 ## Test in the Unity Editor
 
 The project needs Unity 6 and Active Input Handling set to `Input System Package` or `Both`.

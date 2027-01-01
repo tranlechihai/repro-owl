@@ -20,7 +20,7 @@ from reproowl.core.store import LIVE, Store, now, run_name
 from reproowl.play import compare, repeat, touch
 from reproowl.play.engine import SYSTEM_RULES, Play
 from reproowl.scheduler import auto
-from reproowl.targets import device, editors
+from reproowl.targets import device, editors, emulator
 
 WATCH = 10  # seconds between looks at the machine while games run
 AI_STEPS = {"play", "look", "auto", "recheck"}
@@ -114,6 +114,7 @@ class Runner:
                 t.cancel()
             await asyncio.wait(left, timeout=15)
         await device.Simulator.cool()
+        await emulator.cool()
 
     # ---------------------------------------------------------------- asking for work
 

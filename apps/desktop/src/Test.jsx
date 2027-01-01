@@ -517,7 +517,7 @@ function Where({ editor, game }) {
         <i className="dot good" />
         {game.builds[0].phone === 'ios'
           ? 'ReproOwl tự mở iPhone giả lập, cài bản build vào, nhìn màn hình và chơi. Không cần mở Unity.'
-          : 'ReproOwl chơi trên điện thoại Android đang cắm vào máy này. Không cần mở Unity.'}
+          : 'ReproOwl chơi trên điện thoại Android đang cắm vào máy này, hoặc tự mở máy Android giả lập. Không cần mở Unity.'}
       </p>
     )
   const says = !editor

@@ -12,6 +12,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from reproowl import paths
 from reproowl.core.profile import BadProfile
 
 KINDS = (".apk", ".aab", ".ipa", ".app", ".xcarchive")
@@ -48,10 +49,17 @@ def _tool(name: str) -> str | None:
     if found := shutil.which(name):
         return found
     for root in (
+        paths.home() / "tools/android-sdk",
         Path.home() / "Library/Android/sdk",
         *Path("/Applications/Unity/Hub/Editor").glob("*/PlaybackEngines/AndroidPlayer/SDK"),
     ):
-        hits = sorted([*root.glob(f"build-tools/*/{name}"), *root.glob(f"platform-tools/{name}")])
+        hits = sorted(
+            [
+                *root.glob(f"build-tools/*/{name}"),
+                *root.glob(f"platform-tools/{name}"),
+                *root.glob(f"cmdline-tools/*/bin/{name}"),
+            ]
+        )
         if hits:
             return str(hits[-1])
     return None

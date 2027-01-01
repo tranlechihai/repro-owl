@@ -6,7 +6,7 @@ flowchart LR
     Claude[Claude Code] -->|MCP| MCP[MCP server] -->|HTTP| Runner
     Runner -->|questions and screenshots| Model[Vision model]
     Runner <-->|WebSocket| Unity[Unity package]
-    Runner -->|touch and video| Simulator[iOS simulator]
+    Runner -->|touch and video| Phone[iOS simulator, Android emulator or phone]
 ```
 
 Everything runs on one Mac except the vision model. The runner accepts connections from this Mac only.
@@ -15,18 +15,18 @@ Everything runs on one Mac except the vision model. The runner accepts connectio
 
 `services/runner/reproowl` holds the main logic.
 
-| Package | Purpose |
-| --- | --- |
-| `core` | Database, game profiles, problems, facts, rules and reports |
-| `brain` | Questions to the model, playbooks for each genre and the knowledge it can look up |
-| `play` | Playing a game, watching for faults, and replaying problems |
-| `targets` | Unity Editor, builds, simulators and phones |
+| Package     | Purpose                                                                             |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `core`      | Database, game profiles, problems, facts, rules and reports                         |
+| `brain`     | Questions to the model, playbooks for each genre and the knowledge it can look up   |
+| `play`      | Playing a game, watching for faults, and replaying problems                         |
+| `targets`   | Unity Editor, builds, simulators and phones                                         |
 | `scheduler` | Queue of runs, the fix loop with Claude Code, and optional tests after code changes |
-| `server` | HTTP API, project setup and the link to Claude Code |
+| `server`    | HTTP API, project setup and the link to Claude Code                                 |
 
 ## How a test runs
 
-1. The scheduler takes a run from the queue and opens the game in the Editor or in a simulator.
+1. The scheduler takes a run from the queue and opens the game in the Editor or on a phone.
 2. The model works out what kind of game it is and chooses what to try from `skills/genres`.
 3. The player looks at the screen, acts, and compares the state before and after.
 4. Checks run alongside: layout, crashes, logs, flashes between frames, and values that make no sense.

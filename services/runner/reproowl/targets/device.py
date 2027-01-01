@@ -1,5 +1,5 @@
 """
-A phone to try a finished build on, seen and touched from outside: an iPhone or iPad simulated by Xcode, or an Android phone or emulator on adb.
+A phone to try a finished build on, seen and touched from outside: an iPhone or iPad simulated by Xcode, an Android phone on a cable, or one simulated by us.
 Places on the screen are given as 0 to 1 across the picture as it is held, whatever the phone. The game needs no code for this.
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 from reproowl import paths
-from reproowl.targets import bundle
+from reproowl.targets import bundle, emulator
 
 XCODE = Path("/Applications/Xcode.app/Contents/Developer")
 SHAPES = {
@@ -81,6 +81,7 @@ class Handset:
 
     platform, wide, name = "", False, ""
     recorder = None
+    simulated = True  # its speed says nothing about a real phone
     can_rotate_shape: tuple = ()
 
     def __init__(self, about: dict, folder: Path):
@@ -246,6 +247,7 @@ class Simulator(Handset):
             (t["name"] for t in listed["devicetypes"] if t["identifier"] == mine.get("deviceTypeIdentifier")), title
         )
         say(f"Mở {self.name} giả lập")
+        await emulator.cool()
         for other in [u for u in self.warm if u != self.udid]:
             await Simulator.cool(other)
         if kept := self.warm.pop(self.udid, None):
@@ -667,7 +669,7 @@ def _fit(size, longest):
 
 
 class Android(Handset):
-    """A phone on a cable, or an emulator that is already open. Nothing on it is changed but the game under test."""
+    """A phone on a cable comes first, then our own simulated one. Nothing on a real phone is changed but the game under test."""
 
     platform = "android"
 
@@ -695,11 +697,13 @@ class Android(Handset):
         if not bundle._tool("adb"):
             return "Máy chưa có adb. Cài Android Build Support trong Unity Hub hoặc Android Studio."
         found = Android.list()
-        if any(d["state"] == "device" for d in found):
+        if any(d["state"] == "device" for d in found) or emulator.installed():
             return ""
         if any(d["state"] == "unauthorized" for d in found):
             return "Điện thoại đã cắm nhưng chưa cho phép. Mở điện thoại và bấm Cho phép gỡ lỗi USB."
-        return "Chưa có điện thoại Android. Cắm máy bằng dây và bật Gỡ lỗi USB, hoặc mở máy ảo Android."
+        return (
+            "Chưa có điện thoại Android. Cắm máy bằng dây và bật Gỡ lỗi USB, hoặc cài máy ảo bằng lệnh ./owl android."
+        )
 
     async def sh(self, *command, timeout=30.0, check=True) -> str:
         return (await run(self.adb, "-s", self.serial, "shell", *command, timeout=timeout, check=check)).decode(
@@ -709,15 +713,26 @@ class Android(Handset):
     async def open(self, say=lambda t: None):
         if why := await asyncio.to_thread(self.ready):
             raise DeviceGone(why)
-        d = next(
-            d for d in await asyncio.to_thread(self.list) if d["state"] == "device" and self.serial in ("", d["serial"])
-        )
+        found = [d for d in await asyncio.to_thread(self.list) if d["state"] == "device"]
+        found = [d for d in found if self.serial in ("", d["serial"])]
+        d = next((d for d in found if not d["serial"].startswith("emulator-")), None)
+        if d is None and emulator.installed():
+            say("Mở máy Android giả lập")
+            for u in list(Simulator.warm):  # two simulated phones at once are too much for most Macs
+                await Simulator.cool(u)
+            if why := await emulator.boot():
+                raise DeviceGone(why)
+            d = {"serial": emulator.SERIAL, "name": "Android 15 giả lập"}
+        d = d or found[0]
         self.serial, self.name = d["serial"], d["name"]
+        self.simulated = self.serial.startswith("emulator-")
         say(f"Nối với {self.name}")
         await self.sh("input", "keyevent", "KEYCODE_WAKEUP", check=False)
         await self.sh("wm", "dismiss-keyguard", check=False)
 
     async def install(self, app: Path):
+        if self.serial == emulator.SERIAL:  # each test on our own phone begins as a new player
+            await run(self.adb, "-s", self.serial, "uninstall", self.app, check=False)
         try:
             await run(self.adb, "-s", self.serial, "install", "-r", "-t", "-g", app, timeout=300)
         except DeviceGone as e:
@@ -844,7 +859,11 @@ class Android(Handset):
             ),
             None,
         )
-        return "\n".join(lines[at : at + 14]) if at is not None else ""
+        if at is None:
+            return ""
+        if "Fatal signal" in lines[at]:  # what the processor held says nothing; the calls below it say where
+            return "\n".join([lines[at], *[l for l in lines[at:] if re.search(r"Abort message|#\d\d +pc ", l)][:13]])
+        return "\n".join(lines[at : at + 14])
 
     async def shape(self, kind: str | None):
         """The same phone with another screen: the game sees a small one, a tall one or a tablet. None: its own again."""
@@ -897,6 +916,8 @@ class Android(Handset):
         if self.logger and self.logger.returncode is None:
             self.logger.terminate()
             await self.logger.wait()
+        if self.serial == emulator.SERIAL:
+            emulator.rest() if rest else await emulator.cool()
 
 
 def ready(platform: str) -> str:
